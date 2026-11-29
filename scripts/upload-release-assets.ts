@@ -1,9 +1,12 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-const releaseId = process.argv[2] ?? "430914173"; // omsk-v0.0.48
-const binariesDir = path.resolve("packages/coding-agent/binaries");
-
+const releaseId = process.argv[2]?.trim();
+if (!releaseId) {
+	console.error("Usage: bun scripts/upload-release-assets.ts <releaseId> [assetsDir]");
+	process.exit(1);
+}
+const binariesDir = path.resolve(process.argv[3] ?? "packages/coding-agent/binaries");
 // Get GitHub token
 const tokenProc = Bun.spawnSync(["gh", "auth", "token"]);
 const token = tokenProc.stdout.toString().trim();
@@ -57,6 +60,7 @@ for (const assetName of allAssets) {
 		console.log(`[SUCCESS] Uploaded ${assetName}`);
 	} else {
 		console.error(`[ERROR] Failed to upload ${assetName}:`, curlProc.stderr.toString());
+		process.exitCode = 1;
 	}
 }
 

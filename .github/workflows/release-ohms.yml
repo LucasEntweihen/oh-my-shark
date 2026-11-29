@@ -282,7 +282,8 @@ jobs:
         run: |
           set -euo pipefail
           cd staging/out
-          sha256sum ohms-* omsk-* OhMyShark-* *.AppImage *.deb *.dmg *.zip install.sh install.ps1 ohmyshark.config.yml ohmyshark.models.yml LICENSE THIRD-PARTY-NOTICES.txt > SHA256SUMS.txt 2>/dev/null || sha256sum * > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' | sed 's|^\./||' | sort | xargs sha256sum > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt ./SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Create GitHub Release
         env:

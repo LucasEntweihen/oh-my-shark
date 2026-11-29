@@ -25,6 +25,8 @@
 		"directory": "packages/coding-agent"
 	},
 	"bin": {
+		"omsk": "src/cli.ts",
+		"ohms": "src/cli.ts",
 		"omp": "src/cli.ts"
 	},
 	"files": [
