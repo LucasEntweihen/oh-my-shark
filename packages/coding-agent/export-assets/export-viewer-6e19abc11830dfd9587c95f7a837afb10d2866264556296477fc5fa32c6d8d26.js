@@ -2764,7 +2764,7 @@ if (sessionData.dataset.source === 'share') {
       // SHARE VIEWER BOOTSTRAP
       // ============================================================
       //
-      // Served by the omp relay at /s/<id>; the AES-256-GCM key rides in the
+      // Served by the omsk relay at /s/<id>; the AES-256-GCM key rides in the
       // URL fragment and never leaves the browser. Resolves the session JSON
       // and hands it to template.js via `window.__OMP_SESSION_DATA__`:
       //   1. hex ids -> secret GitHub gist holding base64(sealed blob)
@@ -2848,7 +2848,7 @@ if (sessionData.dataset.source === 'share') {
           new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))
         ).json();
         if (data && data.header && data.header.title) {
-          document.title = data.header.title + ' — omp session';
+          document.title = data.header.title + ' — omsk session';
         }
         return data;
       }
@@ -3429,8 +3429,8 @@ if (sessionData.dataset.source === 'share') {
       }
 
       /**
-       * Split an OMP interleaved assistant into sidebar text/tool rows.
-       * Pi stores those continuations as separate entries; OMP keeps one
+       * Split an OMSK interleaved assistant into sidebar text/tool rows.
+       * Pi stores those continuations as separate entries; OMSK keeps one
        * content array. Do not mutate session entries or parentIds.
        */
       function buildInterleavedAssistantRows(flatNode, toolResultNodes, includeTools) {
@@ -4188,7 +4188,7 @@ if (sessionData.dataset.source === 'share') {
 
       function renderHeader() {
         const title = header?.title || (activeSessionKey ? subSessions[activeSessionKey].agentId : 'Session transcript');
-        document.title = `${title} · omp`;
+        document.title = `${title} · omsk`;
         const totalCost = globalStats.cost.input + globalStats.cost.output + globalStats.cost.cacheRead + globalStats.cost.cacheWrite;
 
         const tokenParts = [];
