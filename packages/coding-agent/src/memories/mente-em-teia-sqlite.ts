@@ -70,7 +70,7 @@ export class MenteEmTeiaStore {
 	private initSchema(): void {
 		this.db.run("PRAGMA journal_mode = WAL;");
 		this.db.run("PRAGMA synchronous = NORMAL;");
-
+		this.db.run("PRAGMA busy_timeout = 5000;");
 		this.db.run(`
 			CREATE TABLE IF NOT EXISTS teia_nodes (
 				id TEXT PRIMARY KEY,
@@ -536,9 +536,172 @@ export class MenteEmTeiaStore {
 		};
 	}
 
-	public exportGraphSnapshot(): { nodes: TeiaNode[]; edges: TeiaEdge[] } {
-		const nodeRows = this.db.prepare(`SELECT * FROM teia_nodes ORDER BY updated_at DESC LIMIT 200`).all() as Record<string, unknown>[];
-		const edgeRows = this.db.prepare(`SELECT * FROM teia_edges ORDER BY created_at DESC LIMIT 300`).all() as Record<string, unknown>[];
+	public deleteNode(id: string): boolean {
+		const tx = this.db.transaction(() => {
+			this.db.prepare(`DELETE FROM teia_edges WHERE source_id = ? OR target_id = ?`).run(id, id);
+			if (this.hasFts) {
+				try {
+					this.db.prepare(`DELETE FROM teia_fts WHERE id = ?`).run(id);
+				} catch {
+					// Ignore FTS cleanup failure
+				}
+			}
+			return this.db.prepare(`DELETE FROM teia_nodes WHERE id = ?`).run(id);
+		});
+		const res = tx();
+		return res.changes > 0;
+	}
+
+	public deleteEdge(id: string): boolean {
+		const res = this.db.prepare(`DELETE FROM teia_edges WHERE id = ?`).run(id);
+		return res.changes > 0;
+	}
+
+	/**
+	 * Ingests a Graphify `graphify-out/graph.json` export into Mente em Teia.
+	 * Supports standard `{ nodes: [...], links|edges: [...] }` format.
+	 */
+	public importGraphifyJson(jsonPath: string): { importedNodes: number; importedEdges: number } {
+		if (!fs.existsSync(jsonPath)) {
+			return { importedNodes: 0, importedEdges: 0 };
+		}
+		const raw = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as {
+			nodes?: Array<Record<string, unknown>>;
+			links?: Array<Record<string, unknown>>;
+			edges?: Array<Record<string, unknown>>;
+		};
+		const now = Date.now();
+		const validKinds = new Set<TeiaNodeKind>(["file", "symbol", "decision", "task", "test", "evidence", "fix"]);
+		const validRelations = new Set<TeiaRelation>([
+			"defines",
+			"imports",
+			"tests",
+			"fixes",
+			"relies_on",
+			"evidences",
+			"invalidates",
+		]);
+		let importedNodes = 0;
+		let importedEdges = 0;
+		for (const item of raw.nodes ?? []) {
+			const id = String(item.id ?? "").trim();
+			if (!id) continue;
+			const rawKind = String(item.kind ?? item.type ?? "symbol").toLowerCase() as TeiaNodeKind;
+			const kind: TeiaNodeKind = validKinds.has(rawKind) ? rawKind : "symbol";
+			const name = String(item.label ?? item.name ?? id);
+			const content = typeof item.summary === "string" ? item.summary : typeof item.content === "string" ? item.content : undefined;
+			this.upsertNode({
+				id,
+				kind,
+				name,
+				content,
+				metadata: {
+					source: "graphify",
+					...(typeof item.community === "number" || typeof item.community === "string" ? { community: item.community } : {}),
+					...(typeof item.file === "string" ? { file: item.file } : {}),
+				},
+				createdAt: now,
+				updatedAt: now,
+			});
+			importedNodes++;
+		}
+		const rawEdges = raw.links ?? raw.edges ?? [];
+		for (const edge of rawEdges) {
+			const sourceId = String(edge.source ?? edge.sourceId ?? "").trim();
+			const targetId = String(edge.target ?? edge.targetId ?? "").trim();
+			if (!sourceId || !targetId) continue;
+			const rawRel = String(edge.relation ?? edge.type ?? "relies_on").toLowerCase() as TeiaRelation;
+			const relation: TeiaRelation = validRelations.has(rawRel) ? rawRel : "relies_on";
+			const confidence = typeof edge.weight === "number" ? Math.max(0, Math.min(1, edge.weight)) : 0.9;
+			this.createEdge({
+				id: `graphify:${sourceId}:${relation}:${targetId}`,
+				sourceId,
+				targetId,
+				relation,
+				confidence,
+				createdAt: now,
+			});
+			importedEdges++;
+		}
+		return { importedNodes, importedEdges };
+	}
+
+	/**
+	 * Computes Graphify-inspired Label Propagation community IDs and normalized degree centrality
+	 * over a node/edge set so UI surfaces can cluster and size nodes like Obsidian Graph View.
+	 */
+	public computeGraphAnalytics(
+		nodes: readonly TeiaNode[],
+		edges: readonly TeiaEdge[],
+	): {
+		communities: Record<string, number>;
+		degrees: Record<string, number>;
+		centrality: Record<string, number>;
+		communityCount: number;
+	} {
+		const adj = new Map<string, Map<string, number>>();
+		const degrees: Record<string, number> = {};
+		const labels = new Map<string, number>();
+		nodes.forEach((n, idx) => {
+			adj.set(n.id, new Map());
+			degrees[n.id] = 0;
+			labels.set(n.id, idx);
+		});
+		for (const e of edges) {
+			if (!adj.has(e.sourceId) || !adj.has(e.targetId)) continue;
+			const w = Number.isFinite(e.confidence) ? Math.max(0.05, e.confidence) : 1;
+			adj.get(e.sourceId)!.set(e.targetId, (adj.get(e.sourceId)!.get(e.targetId) ?? 0) + w);
+			adj.get(e.targetId)!.set(e.sourceId, (adj.get(e.targetId)!.get(e.sourceId) ?? 0) + w);
+			degrees[e.sourceId] = (degrees[e.sourceId] ?? 0) + 1;
+			degrees[e.targetId] = (degrees[e.targetId] ?? 0) + 1;
+		}
+		// Deterministic 8-iteration weighted label propagation
+		for (let iter = 0; iter < 8; iter++) {
+			let changed = false;
+			for (const n of nodes) {
+				const neighbors = adj.get(n.id);
+				if (!neighbors || neighbors.size === 0) continue;
+				const weights = new Map<number, number>();
+				for (const [nbId, w] of neighbors) {
+					const lbl = labels.get(nbId)!;
+					weights.set(lbl, (weights.get(lbl) ?? 0) + w);
+				}
+				let bestLabel = labels.get(n.id)!;
+				let bestWeight = -1;
+				for (const [lbl, w] of weights) {
+					if (w > bestWeight || (w === bestWeight && lbl < bestLabel)) {
+						bestWeight = w;
+						bestLabel = lbl;
+					}
+				}
+				if (bestLabel !== labels.get(n.id)) {
+					labels.set(n.id, bestLabel);
+					changed = true;
+				}
+			}
+			if (!changed) break;
+		}
+		// Compact community indices to 0..K-1
+		const remap = new Map<number, number>();
+		const communities: Record<string, number> = {};
+		const maxDeg = Math.max(1, ...Object.values(degrees));
+		const centrality: Record<string, number> = {};
+		for (const n of nodes) {
+			const rawLbl = labels.get(n.id) ?? 0;
+			let compact = remap.get(rawLbl);
+			if (compact === undefined) {
+				compact = remap.size;
+				remap.set(rawLbl, compact);
+			}
+			communities[n.id] = compact;
+			centrality[n.id] = Number(((degrees[n.id] ?? 0) / maxDeg).toFixed(3));
+		}
+		return { communities, degrees, centrality, communityCount: remap.size };
+	}
+
+	public exportGraphSnapshot(nodeLimit: number = 400, edgeLimit: number = 800): { nodes: TeiaNode[]; edges: TeiaEdge[] } {
+		const nodeRows = this.db.prepare(`SELECT * FROM teia_nodes ORDER BY updated_at DESC LIMIT ?`).all(nodeLimit) as Record<string, unknown>[];
+		const edgeRows = this.db.prepare(`SELECT * FROM teia_edges ORDER BY created_at DESC LIMIT ?`).all(edgeLimit) as Record<string, unknown>[];
 
 		return {
 			nodes: nodeRows.map((r) => this.mapNodeRow(r)),
@@ -552,7 +715,6 @@ export class MenteEmTeiaStore {
 			})),
 		};
 	}
-
 	public close(): void {
 		this.db.close();
 	}
