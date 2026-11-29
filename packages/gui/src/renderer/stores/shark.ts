@@ -145,12 +145,12 @@ export function createSharkStore(command?: TabCommand, tabId?: string) {
 				}
 				const snapshot = isRecord(response.data) ? (response.data as unknown as RpcSharkStatusSnapshot) : null;
 				if (!snapshot) return;
-				set({
+				set(state => ({
 					status: snapshot,
 					cockpitConfig: isRecord(snapshot.cockpit?.config) ? { ...snapshot.cockpit.config } : {},
 					changesSummary: snapshot.cockpit?.changes ?? null,
-					error: null,
-				});
+					error: state.loading ? state.error : null,
+				}));
 			} catch (cause) {
 				set({ error: describeError(cause) });
 			}
@@ -204,7 +204,7 @@ export function createSharkStore(command?: TabCommand, tabId?: string) {
 				const capabilities = Array.isArray(data.capabilities)
 					? (data.capabilities as RpcSharkCapabilityInfo[])
 					: [];
-				set({ capabilities, error: null });
+				set(state => ({ capabilities, error: state.loading ? state.error : null }));
 			} catch (cause) {
 				set({ error: describeError(cause) });
 			}
@@ -223,7 +223,7 @@ export function createSharkStore(command?: TabCommand, tabId?: string) {
 				set(state => ({
 					checkpoints,
 					changesSummary: changesSummary ?? state.changesSummary,
-					error: null,
+					error: state.loading ? state.error : null,
 				}));
 			} catch (cause) {
 				set({ error: describeError(cause) });
@@ -267,7 +267,7 @@ export function createSharkStore(command?: TabCommand, tabId?: string) {
 				const data = isRecord(response.data) ? response.data : {};
 				const teiaNodes = Array.isArray(data.nodes) ? (data.nodes as RpcTeiaNodeInfo[]) : [];
 				const teiaEdges = Array.isArray(data.edges) ? (data.edges as RpcTeiaEdgeInfo[]) : [];
-				set({ teiaNodes, teiaEdges, error: null });
+				set(state => ({ teiaNodes, teiaEdges, error: state.loading ? state.error : null }));
 			} catch (cause) {
 				set({ error: describeError(cause) });
 			}

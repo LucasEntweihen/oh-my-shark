@@ -18,6 +18,15 @@ import type {
 } from "@oh-my-pi/pi-ai";
 import type { BashResult } from "../../exec/bash-executor";
 import type { ContextUsage } from "../../extensibility/extensions/types";
+import type {
+	OrchestratorApprovalPolicy,
+	OrchestratorPhase,
+	OrchestratorRun,
+	OrchestratorRunSummary,
+	OrchestratorTaskDraft,
+	OrchestratorWorker,
+	VerificationGateResult,
+} from "../../orchestrator/types";
 import type { AgentSessionEvent, SessionStats } from "../../session/agent-session";
 import type { WireSessionEvent } from "../../session/loop-end-wire";
 import type { SessionLeaseReport } from "../../session/session-storage";
@@ -177,7 +186,43 @@ export type RpcCommand =
 	// Side questions (/btw); answers stream as `btw_delta` / `btw_record` frames
 	| { id?: string; type: "btw"; question: string; recordId?: string }
 	| { id?: string; type: "btw_cancel"; recordId?: string }
-	| { id?: string; type: "get_btw_history" };
+	| { id?: string; type: "get_btw_history" }
+
+	// OMSK Orchestrator Engine & Deep Sea Cockpit
+	| { id?: string; type: "orchestrator_get_state"; runId?: string }
+	| {
+			id?: string;
+			type: "orchestrator_plan";
+			goal: string;
+			tasks?: RpcOrchestratorTaskDraft[];
+			approvalPolicy?: OrchestratorApprovalPolicy;
+			maxConcurrency?: number;
+	  }
+	| { id?: string; type: "orchestrator_start"; runId: string }
+	| { id?: string; type: "orchestrator_approve_plan"; runId: string; notes?: string }
+	| { id?: string; type: "orchestrator_reject_plan"; runId: string; reason: string }
+	| { id?: string; type: "orchestrator_steer_worker"; runId: string; workerId: string; message: string }
+	| { id?: string; type: "orchestrator_pause"; runId: string }
+	| { id?: string; type: "orchestrator_resume"; runId: string }
+	| { id?: string; type: "orchestrator_abort"; runId: string; reason?: string }
+	| { id?: string; type: "orchestrator_verify_wave"; runId: string; waveIndex: number }
+	| { id?: string; type: "orchestrator_rollback_wave"; runId: string; waveIndex: number }
+	| { id?: string; type: "shark_get_status" }
+	| { id?: string; type: "shark_get_events"; limit?: number }
+	| { id?: string; type: "shark_impact_analysis"; target: string }
+	| { id?: string; type: "shark_get_capabilities"; query?: string }
+	| { id?: string; type: "shark_get_checkpoints" }
+	| { id?: string; type: "shark_rollback_checkpoint"; checkpointId: string; force?: boolean }
+	| { id?: string; type: "shark_teia_search"; query?: string; kind?: string; limit?: number }
+	| {
+			id?: string;
+			type: "shark_teia_record_decision";
+			title: string;
+			rationale: string;
+			files?: string[];
+			symbols?: string[];
+	  }
+	| { id?: string; type: "shark_set_cockpit_config"; patch: Record<string, unknown> };
 
 // ============================================================================
 // RPC State
@@ -698,6 +743,28 @@ export type RpcResponse =
 			data: { records: readonly RpcBtwHistoryRecord[] };
 	  }
 
+	// OMSK Orchestrator & Shark responses
+	| { id?: string; type: "response"; command: "orchestrator_get_state"; success: true; data: { activeRun: RpcOrchestratorRun | null; runs: RpcOrchestratorRunSummary[] } }
+	| { id?: string; type: "response"; command: "orchestrator_plan"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_start"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_approve_plan"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_reject_plan"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_steer_worker"; success: true; data: { ok: boolean; worker?: RpcOrchestratorWorker } }
+	| { id?: string; type: "response"; command: "orchestrator_pause"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_resume"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_abort"; success: true; data: { run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_verify_wave"; success: true; data: { passed: boolean; report: RpcVerificationGateResult; run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "orchestrator_rollback_wave"; success: true; data: { rolledBackFiles: string[]; run: RpcOrchestratorRun } }
+	| { id?: string; type: "response"; command: "shark_get_status"; success: true; data: RpcSharkStatusSnapshot }
+	| { id?: string; type: "response"; command: "shark_get_events"; success: true; data: { events: RpcSharkEventRecord[] } }
+	| { id?: string; type: "response"; command: "shark_impact_analysis"; success: true; data: RpcSharkImpactResult }
+	| { id?: string; type: "response"; command: "shark_get_capabilities"; success: true; data: { capabilities: RpcSharkCapabilityInfo[] } }
+	| { id?: string; type: "response"; command: "shark_get_checkpoints"; success: true; data: { checkpoints: RpcSharkCheckpointInfo[]; changes: RpcSharkChangesSummary } }
+	| { id?: string; type: "response"; command: "shark_rollback_checkpoint"; success: true; data: { rolledBackFiles: string[]; conflicts: string[] } }
+	| { id?: string; type: "response"; command: "shark_teia_search"; success: true; data: { nodes: RpcTeiaNodeInfo[]; edges: RpcTeiaEdgeInfo[] } }
+	| { id?: string; type: "response"; command: "shark_teia_record_decision"; success: true; data: { id: string } }
+	| { id?: string; type: "response"; command: "shark_set_cockpit_config"; success: true; data: { config: Record<string, unknown> } }
+
 	// Error response (any command can fail); `code` is an optional machine-readable reason.
 	| { id?: string; type: "response"; command: string; success: false; error: string; code?: string };
 
@@ -1017,6 +1084,138 @@ export type RpcExtensionUIResponse =
 	  }
 	/** Submitted data of a `form` request, by control `name`; validated against the form. */
 	| { type: "extension_ui_response"; id: string; data: Record<string, unknown> };
+
+// ============================================================================
+// OMSK Orchestrator & Shark Wire Types
+// ============================================================================
+
+export type RpcOrchestratorWorker = OrchestratorWorker;
+export type RpcVerificationGateResult = VerificationGateResult;
+export type RpcOrchestratorRun = OrchestratorRun;
+export type RpcOrchestratorTaskDraft = OrchestratorTaskDraft;
+export type RpcOrchestratorRunSummary = OrchestratorRunSummary;
+
+export interface RpcOrchestratorEventFrame {
+	type: "orchestrator_event";
+	runId: string;
+	eventType: string;
+	phase: OrchestratorPhase;
+	timestamp: number;
+	payload: Record<string, unknown>;
+	run?: RpcOrchestratorRun;
+}
+
+export interface RpcSharkEventRecord {
+	type: string;
+	timestamp: number;
+	details: Record<string, unknown>;
+}
+
+export interface RpcSharkEventFrame {
+	type: "shark_event";
+	event: RpcSharkEventRecord;
+}
+
+export interface RpcActiveMissionInfo {
+	id: string;
+	title: string;
+	phase: string;
+	progressPercent: number;
+	activeSubtask?: string;
+	startTime?: number;
+	endTime?: number;
+	status?: "active" | "completed" | "failed";
+}
+
+export interface RpcSharkCheckpointInfo {
+	id: string;
+	timestamp: number;
+	label: string;
+	fileCount: number;
+	status: "open" | "committed" | "rolled_back";
+	files: string[];
+}
+
+export interface RpcSharkChangesSummary {
+	totalAdded: number;
+	totalRemoved: number;
+	modifiedCount: number;
+	checkpointsCount: number;
+	lastCheckpointId?: string;
+}
+
+export interface RpcSharkCapabilityInfo {
+	id: string;
+	name: string;
+	description: string;
+	originType: string;
+	originSource: string;
+	permissions: string[];
+	dependencies: string[];
+	riskLevel: string;
+	verified: boolean;
+	enabled: boolean;
+}
+
+export interface RpcSharkImpactResult {
+	targetId: string;
+	affectedFiles: string[];
+	dependentCallers: string[];
+	associatedTests: string[];
+	contractRisk: string;
+	explanation: string;
+}
+
+export interface RpcTeiaNodeInfo {
+	id: string;
+	kind: string;
+	name: string;
+	content?: string;
+	metadata?: Record<string, unknown>;
+	createdAt: number;
+	updatedAt: number;
+}
+
+export interface RpcTeiaEdgeInfo {
+	id: string;
+	sourceId: string;
+	targetId: string;
+	relation: string;
+	confidence: number;
+	createdAt: number;
+}
+
+export interface RpcSharkStatusSnapshot {
+	version: string;
+	kernel: {
+		eventCount: number;
+		permissions: string[];
+		sessionState: string;
+	};
+	intelligence: {
+		graphNodes: number;
+		cachedFiles: number;
+	};
+	capabilities: {
+		count: number;
+	};
+	execution: {
+		fsmState: string;
+		checkpointsCount: number;
+	};
+	layout: {
+		preset: string;
+		theme: string;
+		panelCount: number;
+	};
+	cockpit: {
+		config: Record<string, unknown>;
+		mission: RpcActiveMissionInfo;
+		changes: RpcSharkChangesSummary;
+		passedChecks: number;
+		totalChecks: number;
+	};
+}
 
 // ============================================================================
 // Helper type for extracting command types

@@ -61,6 +61,32 @@ import { requestTextPrediction, textPredictionBackend } from "../../predict/clie
 import { type AgentSession, type NavigateTreeResult, SessionBusyError } from "../../session/agent-session";
 import type { AgentSessionHandle } from "../../session/agent-session-handle";
 import { disposeLocalMcpHost } from "../../mcp/host/local";
+import {
+	handleRpcOrchestratorAbort,
+	handleRpcOrchestratorApprovePlan,
+	handleRpcOrchestratorGetState,
+	handleRpcOrchestratorPause,
+	handleRpcOrchestratorPlan,
+	handleRpcOrchestratorRejectPlan,
+	handleRpcOrchestratorResume,
+	handleRpcOrchestratorRollbackWave,
+	handleRpcOrchestratorStart,
+	handleRpcOrchestratorSteerWorker,
+	handleRpcOrchestratorVerifyWave,
+	subscribeRpcOrchestratorEvents,
+} from "./rpc-orchestrator";
+import {
+	applyRpcSharkCockpitConfig,
+	applyRpcSharkRollbackCheckpoint,
+	buildRpcSharkCapabilities,
+	buildRpcSharkCheckpoints,
+	buildRpcSharkEvents,
+	buildRpcSharkStatus,
+	recordRpcSharkTeiaDecision,
+	runRpcSharkImpactAnalysis,
+	searchRpcSharkTeia,
+	subscribeRpcSharkEvents,
+} from "./rpc-shark";
 import type { MCPManager } from "../../mcp/manager";
 import { reconnectMcpManagerServer } from "../../mcp/oauth-reauth";
 import type { RestoredQueuedMessage } from "../../session/agent-session-types";
@@ -3132,6 +3158,60 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 				return success(id, "predict_word_feedback");
 			}
 
+			// =================================================================
+			// OMSK Orchestrator & Deep Sea Cockpit / Mente em Teia
+			// =================================================================
+
+			case "orchestrator_get_state":
+				return success(id, "orchestrator_get_state", handleRpcOrchestratorGetState(command));
+			case "orchestrator_plan":
+				return success(id, "orchestrator_plan", handleRpcOrchestratorPlan(command));
+			case "orchestrator_start":
+				return success(id, "orchestrator_start", await handleRpcOrchestratorStart(command));
+			case "orchestrator_approve_plan":
+				return success(id, "orchestrator_approve_plan", handleRpcOrchestratorApprovePlan(command));
+			case "orchestrator_reject_plan":
+				return success(id, "orchestrator_reject_plan", handleRpcOrchestratorRejectPlan(command));
+			case "orchestrator_steer_worker":
+				return success(id, "orchestrator_steer_worker", handleRpcOrchestratorSteerWorker(command));
+			case "orchestrator_pause":
+				return success(id, "orchestrator_pause", handleRpcOrchestratorPause(command));
+			case "orchestrator_resume":
+				return success(id, "orchestrator_resume", await handleRpcOrchestratorResume(command));
+			case "orchestrator_abort":
+				return success(id, "orchestrator_abort", handleRpcOrchestratorAbort(command));
+			case "orchestrator_verify_wave":
+				return success(id, "orchestrator_verify_wave", await handleRpcOrchestratorVerifyWave(command));
+			case "orchestrator_rollback_wave":
+				return success(id, "orchestrator_rollback_wave", await handleRpcOrchestratorRollbackWave(command));
+
+			case "shark_get_status":
+				return success(id, "shark_get_status", await buildRpcSharkStatus(session));
+			case "shark_get_events":
+				return success(id, "shark_get_events", buildRpcSharkEvents(command.limit));
+			case "shark_impact_analysis":
+				return success(id, "shark_impact_analysis", runRpcSharkImpactAnalysis(command.target));
+			case "shark_get_capabilities":
+				return success(id, "shark_get_capabilities", buildRpcSharkCapabilities(command.query));
+			case "shark_get_checkpoints":
+				return success(id, "shark_get_checkpoints", await buildRpcSharkCheckpoints(session));
+			case "shark_rollback_checkpoint":
+				return success(
+					id,
+					"shark_rollback_checkpoint",
+					await applyRpcSharkRollbackCheckpoint(session, command.checkpointId, command.force),
+				);
+			case "shark_teia_search":
+				return success(id, "shark_teia_search", searchRpcSharkTeia(command.query, command.kind, command.limit));
+			case "shark_teia_record_decision":
+				return success(
+					id,
+					"shark_teia_record_decision",
+					recordRpcSharkTeiaDecision(command.title, command.rationale, command.files, command.symbols),
+				);
+			case "shark_set_cockpit_config":
+				return success(id, "shark_set_cockpit_config", await applyRpcSharkCockpitConfig(session, command.patch));
+
 			default: {
 				const unknownCommand = command as { type: string };
 				return error(id, unknownCommand.type, `Unknown command: ${unknownCommand.type}`);
@@ -3182,6 +3262,8 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 	// remains background-dispatched so abort_bash can overtake it. readRpcInputFrames reads line-by-line so a
 	// single malformed line is reported as an error frame and the loop keeps running instead of throwing out of
 	// the reader and killing the whole process (issue #5194).
+	const unsubscribeSharkEvents = subscribeRpcSharkEvents(frame => output(frame));
+	const unsubscribeOrchestratorEvents = subscribeRpcOrchestratorEvents(frame => output(frame));
 	const held = heldFrames;
 	heldFrames = undefined;
 	for (const parsed of held) inputDispatcher.dispatch(parsed);
@@ -3189,6 +3271,8 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 
 	// stdin closed — RPC client is gone. Fail pending side-channel requests
 	// first so active/queued commands can settle, then drain accepted work.
+	unsubscribeSharkEvents();
+	unsubscribeOrchestratorEvents();
 	pendingExtensionRequests.rejectAll("RPC client disconnected before extension UI response completed");
 	hostToolBridge.close("RPC client disconnected before host tool execution completed");
 	hostUriBridge.clear("RPC client disconnected before host URI request completed");
