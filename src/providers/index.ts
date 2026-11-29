@@ -2,9 +2,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { AuthStorage } from "../../packages/ai/src/auth-storage";
 import { SqliteAuthCredentialStore } from "../../packages/ai/src/auth/sqlite-credential-store";
+import { getEnvApiKey } from "../../packages/ai/src/env-api-key";
 import { completeSimple, streamSimple } from "../../packages/ai/src/stream";
-import type { Context } from "../../packages/ai/src/types";
-import type { Api, Model } from "../../packages/ai/src/types";
+import type { Api, Context, Model } from "../../packages/ai/src/types";
 import {
 	type GeneratedProvider,
 	getBundledModel,
@@ -142,8 +142,8 @@ export class OmskSharedProviders {
 
 		for (const provider of bundledProviders) {
 			const models = getBundledModels(provider as GeneratedProvider);
-			const hasConfigured = this.authStorage.hasConcreteAuth(provider) || this.authStorage.hasAuth(provider);
-			const envKey = process.env[`${provider.toUpperCase().replace(/-/g, "_")}_API_KEY`];
+			const hasConfigured = this.authStorage.credentials.has(provider);
+			const envKey = getEnvApiKey(provider) ?? process.env[`${provider.toUpperCase().replace(/-/g, "_")}_API_KEY`];
 			const authenticated = hasConfigured || (typeof envKey === "string" && envKey.length > 0);
 
 			summaries.push({
@@ -167,7 +167,7 @@ export class OmskSharedProviders {
 		if (storedKey && storedKey.length > 0) {
 			return storedKey;
 		}
-		const envKey = process.env[`${provider.toUpperCase().replace(/-/g, "_")}_API_KEY`];
+		const envKey = getEnvApiKey(provider) ?? process.env[`${provider.toUpperCase().replace(/-/g, "_")}_API_KEY`];
 		if (typeof envKey === "string" && envKey.length > 0) {
 			return envKey;
 		}
@@ -193,10 +193,9 @@ export class OmskSharedProviders {
 		}
 
 		// 1. Save to project root SQLite
-		this.localStore.upsertAuthCredentialForProvider(provider, {
+		await this.localStore.upsertAuthCredential(provider, {
 			type: "api_key",
 			key: trimmed,
-			source: "login",
 		});
 		await this.authStorage.reload();
 
@@ -205,12 +204,14 @@ export class OmskSharedProviders {
 			try {
 				if (fs.existsSync(path.dirname(this.globalDbPath))) {
 					const globalStore = await SqliteAuthCredentialStore.open(this.globalDbPath);
-					globalStore.upsertAuthCredentialForProvider(provider, {
-						type: "api_key",
-						key: trimmed,
-						source: "login",
-					});
-					globalStore.close();
+					try {
+						await globalStore.upsertAuthCredential(provider, {
+							type: "api_key",
+							key: trimmed,
+						});
+					} finally {
+						globalStore.close();
+					}
 				}
 			} catch (err) {
 				console.warn(`[OMSK Providers] Global persistence skipped: ${String(err)}`);
@@ -224,10 +225,22 @@ export class OmskSharedProviders {
 	/**
 	 * Removes stored credentials for a provider.
 	 */
-	async removeCredential(provider: string): Promise<boolean> {
+	async removeCredential(provider: string, options: { removeGlobal?: boolean } = {}): Promise<boolean> {
 		await this.ensureInitialized();
 		const had = (await this.getApiKey(provider)) !== undefined;
 		this.localStore.deleteProvider(provider);
+		if (options.removeGlobal && fs.existsSync(this.globalDbPath)) {
+			try {
+				const globalStore = await SqliteAuthCredentialStore.open(this.globalDbPath);
+				try {
+					globalStore.deleteProvider(provider);
+				} finally {
+					globalStore.close();
+				}
+			} catch (err) {
+				console.warn(`[OMSK Providers] Global credential removal skipped: ${String(err)}`);
+			}
+		}
 		await this.authStorage.reload();
 		await this.exportProvidersJson();
 		return had;
@@ -249,7 +262,7 @@ export class OmskSharedProviders {
 				const creds = globalStore.listAuthCredentials(provider);
 				for (const item of creds) {
 					if (item.credential) {
-						this.localStore.upsertAuthCredentialForProvider(provider, item.credential);
+						await this.localStore.upsertAuthCredential(provider, item.credential);
 						if (!synced.includes(provider)) {
 							synced.push(provider);
 						}
@@ -279,7 +292,7 @@ export class OmskSharedProviders {
 				const creds = this.localStore.listAuthCredentials(provider);
 				for (const item of creds) {
 					if (item.credential) {
-						globalStore.upsertAuthCredentialForProvider(provider, item.credential);
+						await globalStore.upsertAuthCredential(provider, item.credential);
 						if (!synced.includes(provider)) {
 							synced.push(provider);
 						}
@@ -309,13 +322,13 @@ export class OmskSharedProviders {
 					name: m.name ?? m.id,
 					contextWindow: m.contextWindow ?? 128000,
 					maxOutputTokens: m.maxTokens,
-					supportsImages: m.supportsImages ?? false,
-					supportsThinking: m.supportsThinking ?? false,
+					supportsImages: Array.isArray(m.input) ? m.input.includes("image") : false,
+					supportsThinking: m.reasoning === true,
 					pricing: m.cost
 						? {
-							inputPerMillion: m.cost.input,
-							outputPerMillion: m.cost.output,
-						}
+								inputPerMillion: m.cost.input,
+								outputPerMillion: m.cost.output,
+							}
 						: undefined,
 				});
 			}
@@ -353,12 +366,9 @@ export class OmskSharedProviders {
 		}
 
 		const context: Context = {
-			messages: [
-				...(options.systemPrompt ? [{ role: "system" as const, content: options.systemPrompt }] : []),
-				{ role: "user" as const, content: options.prompt, timestamp: Date.now() },
-			],
+			...(options.systemPrompt ? { systemPrompt: [options.systemPrompt] } : {}),
+			messages: [{ role: "user" as const, content: options.prompt, timestamp: Date.now() }],
 		};
-
 		const response = await completeSimple(model, context, {
 			apiKey,
 			temperature: options.temperature,
@@ -396,12 +406,9 @@ export class OmskSharedProviders {
 		}
 
 		const context: Context = {
-			messages: [
-				...(options.systemPrompt ? [{ role: "system" as const, content: options.systemPrompt }] : []),
-				{ role: "user" as const, content: options.prompt, timestamp: Date.now() },
-			],
+			...(options.systemPrompt ? { systemPrompt: [options.systemPrompt] } : {}),
+			messages: [{ role: "user" as const, content: options.prompt, timestamp: Date.now() }],
 		};
-
 		const stream = streamSimple(model, context, {
 			apiKey,
 			temperature: options.temperature,
@@ -418,6 +425,33 @@ export class OmskSharedProviders {
 		}
 
 		return stream;
+	}
+
+	/**
+	 * Executes a completion across an ordered fallback chain of `{ provider, modelId }` candidates,
+	 * skipping unauthenticated or failing providers and returning the first successful result.
+	 */
+	async completeWithFallback(
+		candidates: ReadonlyArray<{ provider: string; modelId: string }>,
+		prompt: string,
+		options: { systemPrompt?: string; temperature?: number } = {},
+	): Promise<SimpleCompletionResult> {
+		await this.ensureInitialized();
+		const errors: string[] = [];
+		for (const candidate of candidates) {
+			try {
+				return await this.complete({
+					provider: candidate.provider,
+					modelId: candidate.modelId,
+					prompt,
+					systemPrompt: options.systemPrompt,
+					temperature: options.temperature,
+				});
+			} catch (err) {
+				errors.push(`${candidate.provider}/${candidate.modelId}: ${err instanceof Error ? err.message : String(err)}`);
+			}
+		}
+		throw new Error(`All fallback candidates failed:\n${errors.join("\n")}`);
 	}
 
 	/**
@@ -468,8 +502,7 @@ export class OmskSharedProviders {
 			return { provider, authenticated: true, source: "project_sqlite", keyMasked };
 		}
 
-		const envVar = `${provider.toUpperCase().replace(/-/g, "_")}_API_KEY`;
-		const envKey = process.env[envVar];
+		const envKey = getEnvApiKey(provider) ?? process.env[`${provider.toUpperCase().replace(/-/g, "_")}_API_KEY`];
 		if (typeof envKey === "string" && envKey.length > 0) {
 			const keyMasked = envKey.length > 8 ? `${envKey.slice(0, 4)}...${envKey.slice(-4)}` : "***";
 			return { provider, authenticated: true, source: "environment", keyMasked };
