@@ -12,7 +12,7 @@ import {
 	Square,
 	Terminal,
 } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { memo, useLayoutEffect, useRef, useState } from "react";
 import type { AgentMessage, ImageContent, MessageContent, ToolCallContent } from "../../../shared/rpc-types";
 import { OutputText } from "../../lib/ansi";
@@ -35,6 +35,7 @@ import { CollapseButton } from "../common/Collapse";
 import { FileAttachmentCard } from "../common/FileAttachmentCard";
 import { ZoomableImage } from "../common/ImageViewer";
 import { TechnicalDetails } from "../common/TechnicalDetails";
+import { extractOmskSpecialCommands } from "../layout/OmskModesBar";
 import { type RunningIndicator, ToolCard } from "../tools/ToolCard";
 import { CustomMessageCard, isCustomMessageCardType } from "./CustomMessageCard";
 import { ThinkingBlock } from "./ThinkingBlock";
@@ -505,6 +506,11 @@ export const MessageBubble = memo(function MessageBubble({
 
 	if (isUser) {
 		const userImages = userMentions.blocks.filter((block): block is ImageContent => block.type === "image");
+		const userTextAll = userMentions.blocks
+			.filter((block): block is { type: "text"; text: string } => block.type === "text")
+			.map(block => block.text)
+			.join(" ");
+		const specialCommands = extractOmskSpecialCommands(userTextAll);
 		const userBlocks = userMentions.blocks.map((block, i) => {
 			if (block.type === "text" && isRenderableMessageText(block.text)) {
 				return (
@@ -543,6 +549,27 @@ export const MessageBubble = memo(function MessageBubble({
 								<div className="mb-1.5 flex items-center gap-1.5 text-omsk-xs font-semibold text-[var(--omsk-custom-msg-label)]">
 									<span className="h-1 w-1 rounded-full bg-current" />
 									{t("chat.steering")}
+								</div>
+							)}
+							{specialCommands.length > 0 && (
+								<div className="mb-1.5 flex flex-wrap items-center gap-1.5" data-omsk-command-badges="">
+									{specialCommands.map(cmd => (
+										<span
+											key={cmd.id}
+											title={cmd.description}
+											className="omsk-command-badge"
+											style={
+												{
+													"--omsk-pill-color": cmd.color,
+													"--omsk-pill-grad": cmd.gradient,
+													"--omsk-pill-glow": cmd.glow,
+													"--omsk-pill-speed": cmd.speed,
+												} as CSSProperties
+											}
+										>
+											<span className="omsk-command-badge-label">{cmd.label}</span>
+										</span>
+									))}
 								</div>
 							)}
 							{userMentions.chips.length > 0 && (

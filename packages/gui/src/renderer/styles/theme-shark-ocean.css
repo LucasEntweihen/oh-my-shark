@@ -79,21 +79,63 @@
 		border-color var(--omsk-motion-fast) var(--omsk-ease),
 		color var(--omsk-motion-fast) var(--omsk-ease),
 		background-color var(--omsk-motion-fast) var(--omsk-ease),
-		box-shadow var(--omsk-motion-fast) var(--omsk-ease);
+		box-shadow var(--omsk-motion-fast) var(--omsk-ease),
+		transform var(--omsk-motion-fast) var(--omsk-ease);
+}
+
+.omsk-mode-pill--idle {
+	border-color: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-border-muted)) 34%, transparent);
+	background: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 6%, transparent);
+	color: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-muted)) 78%, var(--omsk-text));
+}
+
+.omsk-mode-pill--idle:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 68%, transparent);
+	background: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 14%, transparent);
+	color: var(--omsk-pill-color, var(--omsk-accent-bright));
+	box-shadow: 0 0 10px -3px var(--omsk-pill-glow, color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 45%, transparent));
 }
 
 .omsk-mode-pill--active {
 	background-image: linear-gradient(
 		110deg,
-		color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 18%, transparent) 0%,
-		color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 32%, transparent) 45%,
-		color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 18%, transparent) 100%
+		color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 16%, transparent) 0%,
+		color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 34%, transparent) 48%,
+		color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 16%, transparent) 100%
 	);
-	background-size: 220% 100%;
-	border-color: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 68%, transparent);
+	background-size: 240% 100%;
+	border-color: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 78%, transparent);
 	color: var(--omsk-pill-color, var(--omsk-accent-bright));
-	box-shadow: 0 0 12px -3px color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 45%, transparent);
-	animation: omsk-mode-shimmer 2.8s ease-in-out infinite; /* motion-ok: active magic mode shimmer */
+	box-shadow:
+		0 0 14px -2px var(--omsk-pill-glow, color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 50%, transparent)),
+		inset 0 0 8px -4px var(--omsk-pill-glow, color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 40%, transparent));
+	animation: omsk-mode-shimmer var(--omsk-pill-speed, 2.4s) ease-in-out infinite; /* motion-ok: active magic mode shimmer */
+}
+
+.omsk-mode-pill--active .omsk-mode-pill-label,
+.omsk-command-badge-label {
+	background-image: var(--omsk-pill-grad, linear-gradient(110deg, var(--omsk-accent-bright), var(--omsk-accent)));
+	background-size: 240% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	font-weight: 700;
+	animation: omsk-mode-shimmer var(--omsk-pill-speed, 2.2s) linear infinite; /* motion-ok: gradient text sweep */
+}
+
+.omsk-command-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border-radius: 9999px;
+	border: 1px solid color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 72%, transparent);
+	background: color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 14%, transparent);
+	box-shadow: 0 0 12px -3px var(--omsk-pill-glow, color-mix(in srgb, var(--omsk-pill-color, var(--omsk-accent)) 48%, transparent));
+	padding: 1px 8px;
+	font-family: var(--font-mono, monospace);
+	font-size: 11px;
+	line-height: 1.4;
 }
 
 .omsk-wave-lane {
@@ -107,7 +149,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.omsk-mode-pill--active {
+	.omsk-mode-pill--active,
+	.omsk-mode-pill--active .omsk-mode-pill-label,
+	.omsk-command-badge-label {
 		animation: none;
 	}
 }
