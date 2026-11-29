@@ -370,7 +370,7 @@ class TabBrowser {
 				// Debuggers never outlive a link (see #dropSocket).
 				attachedTabIds: [],
 				discardedTabsProtocol: DISCARDED_TABS_PROTOCOL_VERSION,
-				instanceId: `omp-gui-${this.tabId}`,
+				instanceId: `omsk-gui-${this.tabId}`,
 			});
 			this.#helloSent = true;
 			this.#ping = setInterval(() => this.#post({ t: "ping" }), PING_INTERVAL_MS);

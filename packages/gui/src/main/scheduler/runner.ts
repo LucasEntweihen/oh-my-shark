@@ -586,7 +586,7 @@ export async function executeRun(input: RunInput, deps: RunnerDeps): Promise<Run
 			const message = shellQuote(`omsk task: ${clip(config.title, 60)} (run ${input.runId})`);
 			const result = await bash(
 				target,
-				`git add -A && (git commit -q -m ${message} || git -c user.name='omsk scheduled task' -c user.email='omp-task@localhost' commit -q -m ${message})`,
+				`git add -A && (git commit -q -m ${message} || git -c user.name='omsk scheduled task' -c user.email='omsk-task@localhost' commit -q -m ${message})`,
 				COMMAND_TIMEOUT_MS,
 			);
 			worktree = { ...worktree, committed: result.exitCode === 0 };

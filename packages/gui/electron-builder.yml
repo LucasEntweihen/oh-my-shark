@@ -29,7 +29,7 @@ mac:
   identity: "-"
   target:
     # arm64 only here — x64 builds go through electron-builder.x64.yml, which
-    # points extraResources at the x86_64 sidecar (resources/omp.x64) instead of
+    # points extraResources at the x86_64 sidecar (resources/omsk.x64) instead of
     # the arm64 one below. Building x64 from this config would ship the wrong-arch
     # sidecar.
     - target: dmg
