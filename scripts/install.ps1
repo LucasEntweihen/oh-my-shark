@@ -18,7 +18,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $Repo = "LucasEntweihen/oh-my-shark"
-$DefaultTag = "omsk-v0.3.1"
+$DefaultTag = "omsk-v0.5.0"
 $InstallDir = if ($env:PI_INSTALL_DIR) { $env:PI_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "omsk" }
 
 # Resolucao universal de arquitetura compativel com PS 5.1, PS 7+, 32-bit e 64-bit
@@ -28,7 +28,7 @@ if ($NativeArchitecture -notin @("x64", "arm64")) {
     $NativeArchitecture = "x64"
 }
 $BinaryName = "ohms-windows-$NativeArchitecture.exe"
-$MinimumBunVersion = "1.3.14"
+$MinimumBunVersion = "1.4.0"
 
 function Test-BunInstalled {
     try {
