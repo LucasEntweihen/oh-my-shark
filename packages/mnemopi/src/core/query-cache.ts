@@ -170,12 +170,18 @@ export class QueryCache<T = QueryCacheResult> {
 			return exact.results;
 		}
 
+		let queryWords: Set<string> | null = null;
+		const expiredKeys: string[] = [];
+
 		if (embedding !== undefined && embedding !== null && embedding.length !== 0) {
 			let bestScore = 0;
 			let bestKey: string | null = null;
 			for (const [cachedKey, cached] of this.#entries) {
 				if (cached.scope !== scope || cached.embedding === null) continue;
-				if (this.#isExpired(cachedKey, now)) continue;
+				if (this.#isExpired(cachedKey, now)) {
+					expiredKeys.push(cachedKey);
+					continue;
+				}
 				const cosine = cosineSimilarity(embedding, cached.embedding);
 				if (cosine >= 0.88) {
 					bestScore = cosine;
@@ -183,12 +189,25 @@ export class QueryCache<T = QueryCacheResult> {
 					break;
 				}
 				if (cosine >= 0.78) {
-					const jaccard = this.jaccardWords(query, cached.normalized);
-					if (jaccard >= 0.15 && cosine > bestScore) {
-						bestScore = cosine;
-						bestKey = cachedKey;
+					queryWords ??= this.#wordSet(normalized);
+					if (queryWords.size > 0 && cached.words.size > 0) {
+						let intersection = 0;
+						for (const w of queryWords) if (cached.words.has(w)) intersection += 1;
+						const union = queryWords.size + cached.words.size - intersection;
+						const jaccard = union > 0 ? intersection / union : 0;
+						if (jaccard >= 0.15 && cosine > bestScore) {
+							bestScore = cosine;
+							bestKey = cachedKey;
+						}
 					}
 				}
+			}
+			if (expiredKeys.length > 0) {
+				for (const k of expiredKeys) {
+					this.#entries.delete(k);
+					this.#insertTimes.delete(k);
+				}
+				expiredKeys.length = 0;
 			}
 			if (bestKey !== null) {
 				const entry = this.#entries.get(bestKey);
@@ -203,20 +222,35 @@ export class QueryCache<T = QueryCacheResult> {
 			}
 		}
 
-		let queryWords: Set<string> | null = null;
 		for (const [cachedKey, cached] of this.#entries) {
 			if (cached.scope !== scope) continue;
-			if (this.#isExpired(cachedKey, now)) continue;
+			if (this.#isExpired(cachedKey, now)) {
+				expiredKeys.push(cachedKey);
+				continue;
+			}
 			queryWords ??= this.#wordSet(normalized);
 			if (queryWords.size === 0) continue;
 			let shared = 0;
 			for (const word of queryWords) if (cached.words.has(word)) shared += 1;
 			if (shared >= 2 && shared >= queryWords.size * 0.7 && shared >= cached.words.size * 0.5) {
+				if (expiredKeys.length > 0) {
+					for (const k of expiredKeys) {
+						this.#entries.delete(k);
+						this.#insertTimes.delete(k);
+					}
+				}
 				this.#touchKey(cachedKey);
 				this.hits += 1;
 				this.tier4Hits += 1;
 				this.#recordPersistentHit(cachedKey);
 				return cached.results;
+			}
+		}
+
+		if (expiredKeys.length > 0) {
+			for (const k of expiredKeys) {
+				this.#entries.delete(k);
+				this.#insertTimes.delete(k);
 			}
 		}
 

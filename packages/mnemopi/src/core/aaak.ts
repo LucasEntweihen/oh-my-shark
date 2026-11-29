@@ -49,7 +49,6 @@ export const PHRASE_MAP = {
 export const STRUCTURAL_REPLACEMENTS: readonly (readonly [pattern: string, replacement: string])[] = [
 	[" - ", " | "],
 	[" -- ", " | "],
-	[" | ", " | "],
 	[", ", " | "],
 	[" and ", "+"],
 	[" or ", "/"],
