@@ -53,7 +53,7 @@ export function evaluateHarness(targetDir: string): HarnessReport {
 	const c2Start = Date.now();
 	let accessPassed = false;
 	let accessMsg = "";
-	const probeFile = path.join(targetDir, `.harness-probe-${Date.now()}.tmp`);
+	const probeFile = path.join(targetDir, `.harness-probe-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.tmp`);
 	try {
 		fs.writeFileSync(probeFile, "harness-probe-ok", "utf-8");
 		const readBack = fs.readFileSync(probeFile, "utf-8");
@@ -91,7 +91,7 @@ export function evaluateHarness(targetDir: string): HarnessReport {
 	const manifestResult = validateManifest(targetDir);
 	checks.push({
 		name: "canonical-manifest-presence",
-		passed: manifestResult.existingCount > 0,
+		passed: manifestResult.valid,
 		details: `Found ${manifestResult.existingCount}/${manifestResult.totalExpected} canonical files. Missing: ${manifestResult.missingCount}.`,
 		durationMs: Date.now() - c4Start,
 	});

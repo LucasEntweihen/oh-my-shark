@@ -87,8 +87,15 @@ export function checkFileSizes(
 			totalFilesScanned++;
 			try {
 				const content = fs.readFileSync(fullPath, "utf-8");
-				// Count lines accurately
-				const lines = content.split(/\r?\n/).length;
+				// Count lines accurately without allocating an array or overcounting a trailing newline
+				let lines = 0;
+				if (content.length > 0) {
+					lines = 1;
+					const end = content.endsWith("\n") ? content.length - 1 : content.length;
+					for (let i = 0; i < end; i++) {
+						if (content.charCodeAt(i) === 10) lines++;
+					}
+				}
 				if (lines > maxLinesAllowed) {
 					violatingFiles.push({
 						path: fullPath,

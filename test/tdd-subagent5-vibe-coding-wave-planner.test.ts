@@ -109,7 +109,19 @@ describe("Subagent 5 TDD: Vibe Coding Toolkit Wave Planner & Quality Gates", () 
 		expect(secPrompt?.id).toBe("13");
 		expect(secPrompt?.title).toContain("Security");
 		const content = getPromptContent("13");
-		expect(content.length).toBeGreaterThan(50);
+		expect(content).toBeDefined();
+		expect((content ?? "").length).toBeGreaterThan(50);
+	});
+
+	it("schedules out-of-order dependencies into strictly later waves via topological sort", () => {
+		const plan = planWaves([
+			{ id: "task-b", title: "Dependent", files: ["src/b.ts"], dependsOn: ["task-a"] },
+			{ id: "task-a", title: "Base", files: ["src/a.ts"] },
+		]);
+		expect(plan.valid).toBe(true);
+		expect(plan.totalWaves).toBe(2);
+		expect(plan.waves[0]?.tasks.map(t => t.id)).toEqual(["task-a"]);
+		expect(plan.waves[1]?.tasks.map(t => t.id)).toEqual(["task-b"]);
 	});
 
 	it("verifies canonical tool catalog lookup and specifications", () => {

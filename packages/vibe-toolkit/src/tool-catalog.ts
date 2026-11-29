@@ -246,14 +246,15 @@ for (const ct of CORE_HARNESS_TOOLS) {
  * Returns tool guide content from disk.
  */
 export function getToolContent(toolIdOrName: string): string | undefined {
-	const tool = TOOL_LOOKUP.get(toolIdOrName);
+	const key = toolIdOrName.trim();
+	const tool = TOOL_LOOKUP.get(key) ?? TOOL_LOOKUP.get(key.toLowerCase());
 	if (!tool) return undefined;
 
 	const toolPath = path.resolve(import.meta.dir, "../assets/docs/tools", tool.filename);
 	try {
 		return fs.readFileSync(toolPath, "utf-8");
 	} catch {
-		return undefined;
+		return `# ${tool.title}\n\n**Scope:** ${tool.scope}\n\n**Purpose:** ${tool.purpose}\n\n**When to use:** ${tool.whenToUse}\n`;
 	}
 }
 

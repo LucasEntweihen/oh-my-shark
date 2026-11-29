@@ -114,12 +114,13 @@ export function planWaves(tasks: PlannedTask[]): WavePlanResult {
 		const task = taskMap.get(taskId);
 		const result = new Set<string>();
 		if (task) {
-			for (const depId of task.dependsOn) {
+			for (const depId of task.dependsOn ?? []) {
 				result.add(depId);
-				const sub = getTransitive(depId, new Set(visiting));
+				const sub = getTransitive(depId, visiting);
 				for (const s of sub) result.add(s);
 			}
 		}
+		visiting.delete(taskId);
 		transitiveDeps.set(taskId, result);
 		return result;
 	}
@@ -145,13 +146,45 @@ export function planWaves(tasks: PlannedTask[]): WavePlanResult {
 		};
 	}
 
+	// Topologically order tasks (Kahn's algorithm) so dependencies are always assigned
+	// before dependents regardless of input array order.
+	const inDegree = new Map<string, number>();
+	const dependents = new Map<string, string[]>();
+	const taskById = new Map<string, WaveTask>();
+	for (const task of tasks) {
+		taskById.set(task.id, task);
+		inDegree.set(task.id, 0);
+		dependents.set(task.id, []);
+	}
+	for (const task of tasks) {
+		for (const depId of task.dependsOn ?? []) {
+			if (!taskById.has(depId)) continue;
+			inDegree.set(task.id, (inDegree.get(task.id) ?? 0) + 1);
+			dependents.get(depId)!.push(task.id);
+		}
+	}
+	const ready: string[] = [];
+	for (const task of tasks) {
+		if ((inDegree.get(task.id) ?? 0) === 0) ready.push(task.id);
+	}
+	const orderedTasks: WaveTask[] = [];
+	for (let head = 0; head < ready.length; head++) {
+		const id = ready[head]!;
+		orderedTasks.push(taskById.get(id)!);
+		for (const nextId of dependents.get(id) ?? []) {
+			const deg = (inDegree.get(nextId) ?? 1) - 1;
+			inDegree.set(nextId, deg);
+			if (deg === 0) ready.push(nextId);
+		}
+	}
+
 	// Schedule tasks into waves
 	// A task can only enter wave W if all its dependencies are in waves < W,
 	// and it has no file/resource collisions with other tasks already in wave W.
 	const taskAssignedWave = new Map<string, number>();
 	const waves: Wave[] = [];
 
-	for (const task of tasks) {
+	for (const task of orderedTasks) {
 		// Determine min wave number based on dependencies
 		let minWave = 0;
 		const deps = transitiveDeps.get(task.id) ?? new Set();

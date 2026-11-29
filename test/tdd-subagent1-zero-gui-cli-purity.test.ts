@@ -17,7 +17,7 @@ describe("Subagent 1 TDD: CLI Purity & Zero-GUI Invariants", () => {
 		const guiDir = path.resolve("apps/omsk-gui");
 		if (fs.existsSync(guiDir)) {
 			const files = fs.readdirSync(guiDir);
-			expect(files.filter((f) => f.endsWith(".exe") || f.endsWith(".dll") || f.endsWith(".asar") && !f.endsWith(".old"))).toEqual([]);
+			expect(files.filter((f) => (f.endsWith(".exe") || f.endsWith(".dll") || f.endsWith(".asar")) && !f.endsWith(".old"))).toEqual([]);
 		} else {
 			expect(fs.existsSync(guiDir)).toBe(false);
 		}
