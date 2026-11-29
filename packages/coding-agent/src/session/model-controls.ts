@@ -673,11 +673,20 @@ export class ModelControls {
 		if (getSupportedEfforts(model).length === 0) return;
 
 		let resolved: Effort | undefined;
-		if (this.#host.magicKeywordEnabled("ultrathink") && containsMagicKeyword(promptText, "ultrathink")) {
+		if (
+			(this.#host.magicKeywordEnabled("ultrathink") && containsMagicKeyword(promptText, "ultrathink")) ||
+			(this.#host.magicKeywordEnabled("promaxthink") && containsMagicKeyword(promptText, "promaxthink"))
+		) {
 			// The user explicitly asked for maximum thinking; bypass the classifier
 			// (and the `providers.autoThinkingMaxEffort` ceiling) and jump straight
 			// to the highest supported level for this model.
 			resolved = clampAutoThinkingEffort(model, Effort.Max);
+		} else if (
+			(this.#host.magicKeywordEnabled("fastthinkworkerz") && containsMagicKeyword(promptText, "fastthinkworkerz")) ||
+			(this.#host.magicKeywordEnabled("xlr8") && containsMagicKeyword(promptText, "xlr8"))
+		) {
+			// Low-latency fast path: bypass classifier and jump to fast effort.
+			resolved = clampAutoThinkingEffort(model, Effort.Low);
 		} else {
 			const controller = new AbortController();
 			const timer = setTimeout(() => controller.abort(), ModelControls.#AUTO_THINKING_TIMEOUT_MS);

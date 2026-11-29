@@ -1,14 +1,34 @@
 import { describe, expect, it } from "bun:test";
 import {
 	MAGIC_KEYWORDS,
+	SPECIAL_SLASH_COMMANDS,
 	renderOrchestrateNotice,
 	renderWorkflowNotice,
 } from "@oh-my-pi/pi-coding-agent/modes/magic-keywords";
+import { magicKeywordRanges } from "@oh-my-pi/pi-coding-agent/session/magic-keywords";
 
 describe("magic keyword registry", () => {
 	it("keeps ids and words unique so notice types and settings keys cannot collide", () => {
 		expect(new Set(MAGIC_KEYWORDS.map(keyword => keyword.id)).size).toBe(MAGIC_KEYWORDS.length);
 		expect(new Set(MAGIC_KEYWORDS.map(keyword => keyword.word)).size).toBe(MAGIC_KEYWORDS.length);
+	});
+
+	it("gives every special OMSK keyword and slash command a unique gradient and animation period", () => {
+		const words = new Set(MAGIC_KEYWORDS.map(k => k.word));
+		for (const required of ["promaxthink", "fastthinkworkerz", "deepseaneuron", "xlr8", "doomania", "vibecoding", "ultrathink", "workflowz"]) {
+			expect(words.has(required)).toBe(true);
+		}
+		const slashWords = new Set(SPECIAL_SLASH_COMMANDS.map(c => c.word));
+		for (const requiredSlash of ["/xlr8", "/doomania", "/vibecoding", "/wave", "/sec-review", "/promaxthink", "/fastthinkworkerz"]) {
+			expect(slashWords.has(requiredSlash)).toBe(true);
+		}
+		const ranges = magicKeywordRanges("/xlr8 promaxthink fastthinkworkerz /doomania foo/xlr8", [
+			"/xlr8",
+			"promaxthink",
+			"fastthinkworkerz",
+			"/doomania",
+		]);
+		expect(ranges.map(r => r.word)).toEqual(["/xlr8", "promaxthink", "fastthinkworkerz", "/doomania"]);
 	});
 });
 

@@ -6,7 +6,7 @@
  * word in the accent with its shimmer effect.
  */
 import type { Settings } from "../../config/settings";
-import { MAGIC_KEYWORDS } from "../../modes/magic-keywords";
+import { MAGIC_KEYWORDS, SPECIAL_SLASH_COMMANDS } from "../../modes/magic-keywords";
 import { cfgMagicKeyword, cfgMagicKeywordsEnabled } from "../../modes/settings";
 import { magicKeywordRanges } from "../../session/magic-keywords";
 import type { ComposerDecoration, ComposerDecorator } from "./composer";
@@ -18,6 +18,8 @@ export interface GlowingKeyword {
 	readonly hue: readonly [number, number];
 	/** HSL lightness sweep `[from, to]` in percent; 62 throughout when absent. */
 	readonly lightness?: readonly [number, number];
+	/** Optional per-keyword gradient sweep period in ms; defaults to `MAGIC_KEYWORD_PERIOD_MS`. */
+	readonly periodMs?: number;
 }
 
 /** Color stops per gradient. */
@@ -61,21 +63,26 @@ export function magicKeywordDecorator(
 		const active = keywords();
 		if (active.length === 0) return [];
 		const byWord = new Map(active.map(keyword => [keyword.word, keyword]));
-		const periodMs = animate() ? MAGIC_KEYWORD_PERIOD_MS : undefined;
-		return magicKeywordRanges(text, [...byWord.keys()]).map(({ from, to, word }): ComposerDecoration => ({
-			from,
-			to,
-			s: "accent",
-			fx: periodMs ? "shimmer" : undefined,
-			gradient: { stops: palette(byWord.get(word)!), periodMs },
-		}));
+		const shouldAnimate = animate();
+		return magicKeywordRanges(text, [...byWord.keys()]).map(({ from, to, word }): ComposerDecoration => {
+			const kw = byWord.get(word)!;
+			const periodMs = shouldAnimate ? (kw.periodMs ?? MAGIC_KEYWORD_PERIOD_MS) : undefined;
+			return {
+				from,
+				to,
+				s: "accent",
+				fx: periodMs ? "shimmer" : undefined,
+				gradient: { stops: palette(kw), periodMs },
+			};
+		});
 	};
 }
 
 /** The keywords `settings` turns on (`magicKeywords.enabled` and each `magicKeywords.<id>`). */
 export function enabledMagicKeywords(settings: Settings): readonly GlowingKeyword[] {
 	if (!cfgMagicKeywordsEnabled.get(settings)) return [];
-	return MAGIC_KEYWORDS.filter(keyword => cfgMagicKeyword[keyword.id].get(settings));
+	const activeKeywords = MAGIC_KEYWORDS.filter(keyword => cfgMagicKeyword[keyword.id].get(settings));
+	return [...activeKeywords, ...SPECIAL_SLASH_COMMANDS];
 }
 
 /** A keyword letter of a text and its gradient color. */
