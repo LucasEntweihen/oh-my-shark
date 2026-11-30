@@ -1,4 +1,4 @@
-import { MAGIC_KEYWORDS } from "../modes/magic-keywords";
+import { MAGIC_KEYWORDS, SPECIAL_SLASH_COMMANDS } from "../modes/magic-keywords";
 import { keywordInProse, maskNonProse } from "../modes/view-model/prompt/markdown-prose";
 
 /** Characters that bind a magic keyword into an identifier or path segment. */
@@ -44,9 +44,16 @@ export function containsMagicKeyword(text: string, word: string): boolean {
 /** Global standalone-prose matcher per word, walked over masked text. */
 const globalMatchers = new Map<string, RegExp>();
 
-/** Whether `word` is exactly a magic keyword (spelling autocorrect and typo marks leave those alone). */
+const MAGIC_KEYWORD_WORDS: ReadonlySet<string> = new Set([
+	...MAGIC_KEYWORDS.map(keyword => keyword.word),
+	...SPECIAL_SLASH_COMMANDS.map(cmd => cmd.word),
+	...SPECIAL_SLASH_COMMANDS.map(cmd => (cmd.word.startsWith("/") ? cmd.word.slice(1) : cmd.word)),
+]);
+
+/** Whether `word` is a magic keyword or special slash command (with or without leading `/`). */
 export function isMagicKeyword(word: string): boolean {
-	return MAGIC_KEYWORDS.some(keyword => keyword.word === word);
+	const normalized = word.startsWith("/") ? word.slice(1) : word;
+	return MAGIC_KEYWORD_WORDS.has(word) || MAGIC_KEYWORD_WORDS.has(normalized);
 }
 
 /**
@@ -70,5 +77,13 @@ export function magicKeywordRanges(
 		for (const match of masked.matchAll(pattern))
 			ranges.push({ from: match.index, to: match.index + match[0].length, word });
 	}
-	return ranges.sort((a, b) => a.from - b.from);
+	ranges.sort((a, b) => a.from - b.from || b.to - b.from - (a.to - a.from));
+	const nonOverlapping: { from: number; to: number; word: string }[] = [];
+	let lastEnd = -1;
+	for (const range of ranges) {
+		if (range.from < lastEnd) continue;
+		nonOverlapping.push(range);
+		lastEnd = range.to;
+	}
+	return nonOverlapping;
 }
