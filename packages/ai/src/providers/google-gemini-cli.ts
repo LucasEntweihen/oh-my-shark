@@ -648,7 +648,7 @@ export const streamGoogleGeminiCli: StreamFunction<"google-gemini-cli"> = (
 				);
 			const idleTimeoutMs =
 				options?.streamIdleTimeoutMs ??
-				getStreamIdleTimeoutMs(undefined, model.compat.streamIdleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS);
+				getStreamIdleTimeoutMs(model.compat.streamIdleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS);
 			const callerSignal = options?.signal;
 			const toolNames = new Set(context.tools?.map(t => t.name) ?? []);
 			const isFlashLeakModel = model.compat.flashStreamLeakWorkaround;
@@ -821,7 +821,7 @@ export const streamGoogleGeminiCli: StreamFunction<"google-gemini-cli"> = (
 						firstItemErrorMessage: FIRST_EVENT_TIMEOUT_ERROR,
 						onFirstItemTimeout: () =>
 							responseAbortController.abort(new AIError.StreamTimeoutError(FIRST_EVENT_TIMEOUT_ERROR)),
-						onTimeout: () => responseAbortController.abort(new AIError.StreamTimeoutError(IDLE_TIMEOUT_ERROR)),
+						onIdle: () => responseAbortController.abort(new AIError.StreamTimeoutError(IDLE_TIMEOUT_ERROR)),
 						abortSignal: options?.signal,
 					},
 				);
