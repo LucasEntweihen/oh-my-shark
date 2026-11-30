@@ -21,7 +21,7 @@ import { truncate, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
 import type { Theme } from "@oh-my-pi/pi-tui/theme/contract";
 import { fgSgr } from "@oh-my-pi/pi-tui/theme/color";
 import type { TspCardProps } from "@oh-my-pi/pi-wire";
-import { type GlowingKeyword, MAGIC_KEYWORD_PERIOD_MS, magicKeywordLetters } from "../../composer/magic-keywords";
+import { type GlowingKeyword, magicKeywordLettersAt } from "../../composer/magic-keywords";
 import type { TermChip } from "../../transcript/messages/chips";
 import { fileLink } from "../tools/file-common";
 import { expandKeyLabel } from "../../keys/hints";
@@ -102,15 +102,19 @@ export function bubbleRows(cx: PaintContext, prompt: UiNode, width: number): str
  * under reduced motion). The clock is read only when a keyword glows, so other bubbles never tick.
  */
 function glowKeywords(cx: PaintContext, text: string, keywords: readonly GlowingKeyword[]): string {
-	if (keywords.length === 0 || magicKeywordLetters(text, keywords).length === 0) return text;
-	const now = cx.reduceMotion ? 0 : cx.now();
-	const letters = magicKeywordLetters(text, keywords, (now % MAGIC_KEYWORD_PERIOD_MS) / MAGIC_KEYWORD_PERIOD_MS);
+	if (keywords.length === 0) return text;
+	const initial = magicKeywordLettersAt(text, keywords, 0);
+	if (initial.length === 0) return text;
+	const letters = cx.reduceMotion ? initial : magicKeywordLettersAt(text, keywords, cx.now());
 	const theme = cx.theme;
 	const depth = "depth" in theme && (theme.depth === "256" || theme.depth === "16") ? theme.depth : "truecolor";
 	let out = "";
 	let at = 0;
 	for (const letter of letters) {
-		out += `${text.slice(at, letter.from)}${fgSgr(letter.color, depth)}${text.slice(letter.from, letter.to)}\x1b[39m`;
+		const slice = text.slice(letter.from, letter.to);
+		out += letter.bold
+			? `${text.slice(at, letter.from)}\x1b[1m${fgSgr(letter.color, depth)}${slice}\x1b[22m\x1b[39m`
+			: `${text.slice(at, letter.from)}${fgSgr(letter.color, depth)}${slice}\x1b[39m`;
 		at = letter.to;
 	}
 	return out + text.slice(at);
