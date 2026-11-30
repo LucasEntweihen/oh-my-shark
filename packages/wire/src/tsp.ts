@@ -434,8 +434,8 @@ export interface TspMathProps {
 	text?: string;
 	display?: boolean;
 }
-/** Images the terminal ships (`image.p.builtin`): `omp` is omp's gradient mark. */
-export type TspBuiltinImage = "omp";
+/** Images the terminal ships (`image.p.builtin`): `omp` / `omsk` is the gradient mark. */
+export type TspBuiltinImage = "omp" | "omsk";
 export interface TspImageProps {
 	/** Content address (sha256 hex) of a blob sent with verb `b`. */
 	blob?: string;
