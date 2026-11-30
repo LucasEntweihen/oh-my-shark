@@ -40,6 +40,17 @@ export interface MagicKeywordContext {
 	perCallModel: boolean;
 }
 
+/** Visual/behavioral importance tier for magic keywords and special slash commands. */
+export type MagicKeywordImportance = "critical" | "high" | "elevated" | "standard";
+
+/** Compact glyph badge paired with each importance tier. */
+export const IMPORTANCE_BADGE: Record<MagicKeywordImportance, string> = {
+	critical: "★",
+	high: "⚡",
+	elevated: "◆",
+	standard: "•",
+};
+
 /** One magic keyword: trigger word, gradient, settings copy, and the notice it injects. */
 export interface MagicKeyword {
 	/** Settings key suffix (`magicKeywords.<id>`) and notice message type prefix (`<id>-notice`). */
@@ -52,6 +63,10 @@ export interface MagicKeyword {
 	lightness?: readonly [number, number];
 	/** Custom gradient sweep animation period in milliseconds; defaults to `MAGIC_KEYWORD_PERIOD_MS`. */
 	periodMs?: number;
+	/** Importance tier governing prominence and animation cadence. */
+	readonly importance: MagicKeywordImportance;
+	/** Tier glyph badge shown alongside the keyword/command. */
+	readonly badge: string;
 	label: string;
 	/** Settings panel description. */
 	description: string;
@@ -123,6 +138,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [330, 420],
 		lightness: [58, 68],
 		periodMs: 1350,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
 		label: "ProMaxThink Keyword",
 		description: "Let standalone promaxthink demand maximum multi-tiered reasoning and adversarial self-verification",
 		requires: [],
@@ -133,6 +150,8 @@ export const MAGIC_KEYWORDS = [
 		word: "ultrathink",
 		hue: [0, 330],
 		periodMs: 1800,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
 		label: "Ultrathink Keyword",
 		description: "Let standalone ultrathink request maximum automatic thinking and append its hidden notice",
 		requires: [],
@@ -145,6 +164,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [42, 115],
 		lightness: [66, 56],
 		periodMs: 950,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
 		label: "FastThinkWorkerz Keyword",
 		description: "Let standalone fastthinkworkerz accelerate execution on a low-latency fast path",
 		requires: [],
@@ -157,6 +178,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [185, 250],
 		lightness: [68, 52],
 		periodMs: 2100,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
 		label: "DeepSeaNeuron Keyword",
 		description: "Let standalone deepseaneuron activate ultra-dense token optimization and rationalization",
 		requires: [],
@@ -169,6 +192,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [175, 225],
 		lightness: [72, 58],
 		periodMs: 750,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
 		label: "XLR8 Keyword",
 		description: "Let standalone xlr8 accelerate response velocity and simplify the execution path",
 		requires: [],
@@ -181,6 +206,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [125, 315],
 		lightness: [60, 66],
 		periodMs: 1100,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
 		label: "Doomania Keyword",
 		description: "Let standalone doomania engage critical, creative, and pragmatic multi-perspective execution",
 		requires: [],
@@ -193,6 +220,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [28, 285],
 		lightness: [64, 58],
 		periodMs: 1650,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
 		label: "VibeCoding Keyword",
 		description: "Let standalone vibecoding enforce Vibe Coding Toolkit quality gates and wave discipline",
 		requires: [],
@@ -205,6 +234,8 @@ export const MAGIC_KEYWORDS = [
 		hue: [180, 235],
 		lightness: [62, 45],
 		periodMs: 2600,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
 		label: "Chillax Keyword",
 		description:
 			"Let standalone chillax drop thinking to the model's lowest effort (models with per-message effort, even mid-turn) and append its hidden notice",
@@ -216,6 +247,8 @@ export const MAGIC_KEYWORDS = [
 		word: "orchestrate",
 		hue: [150, 280],
 		periodMs: 1700,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
 		label: "Orchestrate Keyword",
 		description: "Let standalone orchestrate append its hidden multi-agent orchestration notice",
 		// The contract is entirely about `task` subagent dispatch.
@@ -227,6 +260,8 @@ export const MAGIC_KEYWORDS = [
 		word: "workflowz",
 		hue: [30, 150],
 		periodMs: 1500,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
 		label: "Workflow Keyword",
 		description: "Let standalone workflowz append its hidden eval workflow notice",
 		requires: ["task", "eval"],
@@ -237,6 +272,8 @@ export const MAGIC_KEYWORDS = [
 		word: "jevify",
 		hue: [300, 420],
 		periodMs: 1600,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
 		label: "Jevify Keyword",
 		description: "Let standalone jevify append its hidden bulk-judge classification notice",
 		// The contract is entirely about the eval kernel's `judge()` helper.
@@ -251,6 +288,8 @@ export interface SpecialSlashCommandGlow {
 	readonly hue: readonly [number, number];
 	readonly lightness?: readonly [number, number];
 	readonly periodMs: number;
+	readonly importance: MagicKeywordImportance;
+	readonly badge: string;
 }
 
 /**
@@ -258,26 +297,780 @@ export interface SpecialSlashCommandGlow {
  * whenever typed in the composer or displayed in user bubbles.
  */
 export const SPECIAL_SLASH_COMMANDS: readonly SpecialSlashCommandGlow[] = [
-	{ word: "/xlr8", hue: [175, 225], lightness: [72, 58], periodMs: 750 },
-	{ word: "/doomania", hue: [125, 315], lightness: [60, 66], periodMs: 1100 },
-	{ word: "/promaxthink", hue: [330, 420], lightness: [58, 68], periodMs: 1350 },
-	{ word: "/ultrathink", hue: [0, 330], periodMs: 1800 },
-	{ word: "/fastthinkworkerz", hue: [42, 115], lightness: [66, 56], periodMs: 950 },
-	{ word: "/deepseaneuron", hue: [185, 250], lightness: [68, 52], periodMs: 2100 },
-	{ word: "/workflowz", hue: [30, 150], periodMs: 1500 },
-	{ word: "/orchestrate", hue: [150, 280], periodMs: 1700 },
-	{ word: "/vibecoding", hue: [28, 285], lightness: [64, 58], periodMs: 1650 },
-	{ word: "/vibe", hue: [350, 405], lightness: [64, 58], periodMs: 1400 },
-	{ word: "/wave", hue: [190, 260], lightness: [66, 54], periodMs: 1450 },
-	{ word: "/sec-review", hue: [0, 48], lightness: [60, 66], periodMs: 1300 },
-	{ word: "/shark", hue: [190, 220], lightness: [68, 54], periodMs: 1600 },
-	{ word: "/orchestrator", hue: [255, 310], lightness: [65, 56], periodMs: 1700 },
-	{ word: "/plan", hue: [195, 240], lightness: [64, 54], periodMs: 2000 },
-	{ word: "/review", hue: [265, 340], lightness: [64, 56], periodMs: 1750 },
-	{ word: "/compact", hue: [145, 190], lightness: [62, 52], periodMs: 1900 },
-	{ word: "/chillax", hue: [180, 235], lightness: [62, 45], periodMs: 2600 },
-	{ word: "/jevify", hue: [300, 420], periodMs: 1600 },
+	// Critical (★) — fast/bold sweeps (1100-1800ms)
+	{
+		word: "/promaxthink",
+		hue: [330, 420],
+		lightness: [58, 68],
+		periodMs: 1350,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/ultrathink",
+		hue: [0, 330],
+		periodMs: 1800,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/doomania",
+		hue: [125, 315],
+		lightness: [60, 66],
+		periodMs: 1100,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/orchestrate",
+		hue: [150, 280],
+		periodMs: 1700,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/workflowz",
+		hue: [30, 150],
+		periodMs: 1500,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/security",
+		hue: [350, 395],
+		lightness: [58, 66],
+		periodMs: 1250,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/sec-review",
+		hue: [0, 48],
+		lightness: [60, 66],
+		periodMs: 1300,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+	{
+		word: "/orchestrator",
+		hue: [255, 310],
+		lightness: [65, 56],
+		periodMs: 1700,
+		importance: "critical",
+		badge: IMPORTANCE_BADGE.critical,
+	},
+
+	// High (⚡) — energetic sweeps (750-1650ms)
+	{
+		word: "/xlr8",
+		hue: [175, 225],
+		lightness: [72, 58],
+		periodMs: 750,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/fastthinkworkerz",
+		hue: [42, 115],
+		lightness: [66, 56],
+		periodMs: 950,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/deepseaneuron",
+		hue: [185, 250],
+		lightness: [68, 52],
+		periodMs: 1650,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/vibecoding",
+		hue: [28, 285],
+		lightness: [64, 58],
+		periodMs: 1650,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/vibe",
+		hue: [350, 405],
+		lightness: [64, 58],
+		periodMs: 1400,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/wave",
+		hue: [190, 260],
+		lightness: [66, 54],
+		periodMs: 1450,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/shark",
+		hue: [190, 220],
+		lightness: [68, 54],
+		periodMs: 1600,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/plan",
+		hue: [195, 240],
+		lightness: [64, 54],
+		periodMs: 1550,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/review",
+		hue: [265, 340],
+		lightness: [64, 56],
+		periodMs: 1500,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/audit",
+		hue: [12, 62],
+		lightness: [62, 66],
+		periodMs: 1350,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/cleanse",
+		hue: [155, 205],
+		lightness: [66, 56],
+		periodMs: 1400,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/commit",
+		hue: [120, 175],
+		lightness: [62, 54],
+		periodMs: 1450,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/force",
+		hue: [345, 415],
+		lightness: [60, 66],
+		periodMs: 1150,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/ratchet",
+		hue: [25, 80],
+		lightness: [64, 56],
+		periodMs: 1300,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/omfg",
+		hue: [295, 405],
+		lightness: [62, 68],
+		periodMs: 1050,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/goal",
+		hue: [45, 110],
+		lightness: [66, 56],
+		periodMs: 1500,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+	{
+		word: "/loop",
+		hue: [215, 285],
+		lightness: [65, 56],
+		periodMs: 1400,
+		importance: "high",
+		badge: IMPORTANCE_BADGE.high,
+	},
+
+	// Elevated (◆) — smooth sweeps (1600-2400ms)
+	{
+		word: "/chillax",
+		hue: [180, 235],
+		lightness: [62, 45],
+		periodMs: 2400,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/jevify",
+		hue: [300, 420],
+		periodMs: 1600,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/compact",
+		hue: [145, 190],
+		lightness: [62, 52],
+		periodMs: 1900,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/model",
+		hue: [230, 285],
+		lightness: [65, 56],
+		periodMs: 1850,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/effort",
+		hue: [35, 95],
+		lightness: [64, 56],
+		periodMs: 1800,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/think",
+		hue: [270, 330],
+		lightness: [64, 56],
+		periodMs: 1750,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/memory",
+		hue: [285, 345],
+		lightness: [64, 54],
+		periodMs: 2000,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/debug",
+		hue: [8, 52],
+		lightness: [64, 56],
+		periodMs: 1700,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/desktop",
+		hue: [195, 245],
+		lightness: [66, 54],
+		periodMs: 2050,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/hub",
+		hue: [205, 265],
+		lightness: [65, 55],
+		periodMs: 1950,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/live",
+		hue: [335, 385],
+		lightness: [64, 58],
+		periodMs: 1650,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/ps",
+		hue: [160, 215],
+		lightness: [64, 54],
+		periodMs: 2100,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/btw",
+		hue: [310, 365],
+		lightness: [65, 56],
+		periodMs: 1900,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/fork",
+		hue: [135, 195],
+		lightness: [64, 54],
+		periodMs: 2000,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/branch",
+		hue: [115, 175],
+		lightness: [64, 54],
+		periodMs: 2050,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/tree",
+		hue: [100, 155],
+		lightness: [62, 52],
+		periodMs: 2150,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/rewind",
+		hue: [245, 305],
+		lightness: [64, 54],
+		periodMs: 1950,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/share",
+		hue: [175, 230],
+		lightness: [66, 56],
+		periodMs: 2100,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/export",
+		hue: [165, 220],
+		lightness: [64, 54],
+		periodMs: 2150,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/stats",
+		hue: [50, 115],
+		lightness: [65, 55],
+		periodMs: 2000,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/settings",
+		hue: [210, 260],
+		lightness: [64, 54],
+		periodMs: 2200,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/setup",
+		hue: [185, 240],
+		lightness: [65, 55],
+		periodMs: 2150,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/doctor",
+		hue: [140, 195],
+		lightness: [65, 55],
+		periodMs: 1900,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/update",
+		hue: [190, 250],
+		lightness: [66, 56],
+		periodMs: 1850,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/mcp",
+		hue: [260, 320],
+		lightness: [65, 55],
+		periodMs: 1900,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/hooks",
+		hue: [320, 375],
+		lightness: [64, 55],
+		periodMs: 1950,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/plugins",
+		hue: [275, 335],
+		lightness: [65, 55],
+		periodMs: 2000,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/skills",
+		hue: [40, 100],
+		lightness: [65, 55],
+		periodMs: 1900,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/agents",
+		hue: [235, 295],
+		lightness: [65, 56],
+		periodMs: 1800,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/jobs",
+		hue: [20, 75],
+		lightness: [64, 55],
+		periodMs: 1950,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/todo",
+		hue: [75, 135],
+		lightness: [64, 54],
+		periodMs: 2100,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/ssh",
+		hue: [150, 205],
+		lightness: [63, 53],
+		periodMs: 2050,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/tan",
+		hue: [28, 78],
+		lightness: [66, 56],
+		periodMs: 2100,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/collab",
+		hue: [290, 350],
+		lightness: [65, 56],
+		periodMs: 1950,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/computer",
+		hue: [195, 255],
+		lightness: [65, 55],
+		periodMs: 1900,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/marketplace",
+		hue: [325, 385],
+		lightness: [65, 56],
+		periodMs: 2000,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/cockpit",
+		hue: [180, 240],
+		lightness: [66, 54],
+		periodMs: 1800,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/impact",
+		hue: [5, 60],
+		lightness: [64, 56],
+		periodMs: 1850,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+	{
+		word: "/capabilities",
+		hue: [220, 280],
+		lightness: [65, 55],
+		periodMs: 2050,
+		importance: "elevated",
+		badge: IMPORTANCE_BADGE.elevated,
+	},
+
+	// Standard (•) — calm sweeps (2000-2600ms)
+	{
+		word: "/login",
+		hue: [160, 215],
+		lightness: [64, 54],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/logout",
+		hue: [340, 390],
+		lightness: [62, 52],
+		periodMs: 2300,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/hotkeys",
+		hue: [240, 295],
+		lightness: [64, 54],
+		periodMs: 2250,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/copy",
+		hue: [185, 235],
+		lightness: [64, 54],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/move",
+		hue: [195, 245],
+		lightness: [64, 54],
+		periodMs: 2250,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/clear",
+		hue: [170, 220],
+		lightness: [64, 54],
+		periodMs: 2300,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/new",
+		hue: [135, 190],
+		lightness: [65, 55],
+		periodMs: 2150,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/resume",
+		hue: [145, 200],
+		lightness: [64, 54],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/retry",
+		hue: [30, 85],
+		lightness: [64, 54],
+		periodMs: 2100,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/pin",
+		hue: [315, 370],
+		lightness: [64, 54],
+		periodMs: 2300,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/rename",
+		hue: [255, 310],
+		lightness: [64, 54],
+		periodMs: 2350,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/shake",
+		hue: [15, 70],
+		lightness: [64, 54],
+		periodMs: 2050,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/fresh",
+		hue: [120, 175],
+		lightness: [65, 55],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/switch",
+		hue: [215, 270],
+		lightness: [64, 54],
+		periodMs: 2250,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/changelog",
+		hue: [270, 325],
+		lightness: [64, 54],
+		periodMs: 2400,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/session",
+		hue: [200, 255],
+		lightness: [64, 54],
+		periodMs: 2300,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/reload-plugins",
+		hue: [280, 335],
+		lightness: [64, 54],
+		periodMs: 2250,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/quit",
+		hue: [350, 405],
+		lightness: [62, 52],
+		periodMs: 2450,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/exit",
+		hue: [355, 410],
+		lightness: [62, 52],
+		periodMs: 2450,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/help",
+		hue: [190, 245],
+		lightness: [65, 55],
+		periodMs: 2350,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/status",
+		hue: [155, 210],
+		lightness: [64, 54],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/diff",
+		hue: [45, 100],
+		lightness: [64, 54],
+		periodMs: 2250,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/theme",
+		hue: [295, 355],
+		lightness: [65, 55],
+		periodMs: 2300,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/vim",
+		hue: [105, 160],
+		lightness: [64, 54],
+		periodMs: 2350,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
+	{
+		word: "/voice",
+		hue: [325, 380],
+		lightness: [65, 55],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	},
 ] as const;
+
+/** Lookup map of special slash commands indexed by lowercase `word` (including leading `/`). */
+export const SPECIAL_SLASH_COMMAND_MAP: ReadonlyMap<string, SpecialSlashCommandGlow> = new Map(
+	SPECIAL_SLASH_COMMANDS.map(cmd => [cmd.word.toLowerCase(), cmd]),
+);
+
+const MAGIC_KEYWORD_BY_WORD: ReadonlyMap<string, MagicKeyword> = new Map(
+	MAGIC_KEYWORDS.map(keyword => [keyword.word.toLowerCase(), keyword]),
+);
+
+/** Deterministic FNV-1a 32-bit hash used to synthesize stable hues for custom slash commands. */
+function hashCommandName(name: string): number {
+	let hash = 2166136261;
+	for (let i = 0; i < name.length; i++) {
+		hash ^= name.charCodeAt(i);
+		hash = Math.imul(hash, 16777619);
+	}
+	return hash >>> 0;
+}
+
+/**
+ * Resolve the visual glow specification for any special slash command or magic keyword.
+ * Known commands return their curated spec; unknown custom/plugin/MCP/skill commands receive
+ * a deterministic 65-degree HSL hue sweep at standard importance.
+ */
+export function resolveSpecialCommandGlow(command: string): SpecialSlashCommandGlow {
+	const normalized = command.trim().toLowerCase();
+	const hasLeadingSlash = normalized.startsWith("/");
+	const bare = hasLeadingSlash ? normalized.slice(1) : normalized;
+	const slashed = `/${bare}`;
+
+	const slashSpec = SPECIAL_SLASH_COMMAND_MAP.get(slashed);
+	if (slashSpec) {
+		return slashSpec;
+	}
+
+	const keywordSpec = MAGIC_KEYWORD_BY_WORD.get(bare);
+	if (keywordSpec) {
+		return {
+			word: hasLeadingSlash ? slashed : keywordSpec.word,
+			hue: keywordSpec.hue,
+			...(keywordSpec.lightness ? { lightness: keywordSpec.lightness } : {}),
+			periodMs: keywordSpec.periodMs ?? 1800,
+			importance: keywordSpec.importance,
+			badge: keywordSpec.badge,
+		};
+	}
+
+	const startHue = hashCommandName(bare) % 360;
+	return {
+		word: hasLeadingSlash ? slashed : bare,
+		hue: [startHue, startHue + 65],
+		lightness: [64, 54],
+		periodMs: 2200,
+		importance: "standard",
+		badge: IMPORTANCE_BADGE.standard,
+	};
+}
 
 /** Settings key suffix of a registered keyword. */
 export type MagicKeywordId = (typeof MAGIC_KEYWORDS)[number]["id"];
