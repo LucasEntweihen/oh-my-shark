@@ -1198,7 +1198,11 @@ export async function isolateDaemonForSmokeTest(): Promise<() => Promise<void>> 
 			else process.env[DAEMON_DIR_ENV] = previousDir;
 			if (previousTcp !== undefined) process.env[DAEMON_TCP_ENV] = previousTcp;
 		}
-		await fs.rm(root, { recursive: true, force: true });
+		try {
+			await fs.rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+		} catch (error) {
+			logger.debug("Smoke-test daemon temp dir cleanup failed", { root, error: toError(error).message });
+		}
 	};
 }
 
