@@ -2,22 +2,22 @@
 set -e
 
 # OhMyShark Coding Agent Installer
-# Usage: curl -fSLO https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.0.47/install.sh
-#        (verify first with: gh attestation verify install.sh --repo LucasEntweihen/oh-my-shark --signer-workflow LucasEntweihen/oh-my-shark/.github/workflows/release-ohms.yml --source-ref refs/tags/omsk-v0.0.33 --deny-self-hosted-runners)
+# Usage: curl -fSLO https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.5.1/install.sh
+#        (verify first with: gh attestation verify install.sh --repo LucasEntweihen/oh-my-shark --signer-workflow LucasEntweihen/oh-my-shark/.github/workflows/release-ohms.yml --source-ref refs/tags/omsk-v0.5.1 --deny-self-hosted-runners)
 #        then: sh install.sh
 #        or quick: curl -fsSL https://ohmyshark.vercel.app/install | sh
 #
 # Options:
 #   --source       Install via bun (installs bun if needed)
 #   --binary       Install prebuilt binary (default)
-#   --ref <ref>    Install specific release tag (default: omsk-v0.0.33)
+#   --ref <ref>    Install specific release tag (default: omsk-v0.5.1)
 #   -r <ref>       Shorthand for --ref
 
 REPO="LucasEntweihen/oh-my-shark"
 DEFAULT_TAG="omsk-v0.5.1"
 BIN_NAME="omsk"
 INSTALL_DIR="${PI_INSTALL_DIR:-$HOME/.local/bin}"
-MIN_BUN_VERSION="1.4.0"
+MIN_BUN_VERSION="1.4.4"
 
 # Parse arguments
 MODE=""

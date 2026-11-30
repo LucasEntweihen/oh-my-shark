@@ -1,13 +1,13 @@
 # OhMyShark Coding Agent Installer for Windows
-# Verify first: gh attestation verify install.ps1 --repo LucasEntweihen/oh-my-shark --signer-workflow LucasEntweihen/oh-my-shark/.github/workflows/release-ohms.yml --source-ref refs/tags/ohms-v0.0.3 --deny-self-hosted-runners
+# Verify first: gh attestation verify install.ps1 --repo LucasEntweihen/oh-my-shark --signer-workflow LucasEntweihen/oh-my-shark/.github/workflows/release-ohms.yml --source-ref refs/tags/omsk-v0.5.1 --deny-self-hosted-runners
 # Then run: & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw)))
 # Or quick: irm https://ohmyshark.vercel.app/install.ps1 | iex
 #
 # Or with options:
 #   & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw))) -Binary
 #   & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw))) -Source
-#   & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw))) -Source -Ref ohms-v0.0.3
-#   & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw))) -Binary -Ref ohms-v0.0.3
+#   & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw))) -Source -Ref omsk-v0.5.1
+#   & ([scriptblock]::Create((Get-Content .\install.ps1 -Raw))) -Binary -Ref omsk-v0.5.1
 
 param(
     [switch]$Source,
@@ -28,7 +28,7 @@ if ($NativeArchitecture -notin @("x64", "arm64")) {
     $NativeArchitecture = "x64"
 }
 $BinaryName = "ohms-windows-$NativeArchitecture.exe"
-$MinimumBunVersion = "1.4.0"
+$MinimumBunVersion = "1.4.4"
 
 function Test-BunInstalled {
     try {
@@ -85,8 +85,8 @@ function Test-GitInstalled {
 
 function Test-GitLfsInstalled {
     try {
-        $null = Get-Command git-lfs -ErrorAction Stop
-        return $true
+        $null = git lfs version 2>$null
+        return $LASTEXITCODE -eq 0
     } catch {
         return $false
     }
