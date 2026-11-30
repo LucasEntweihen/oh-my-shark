@@ -16,6 +16,8 @@ import type { TspText } from "@oh-my-pi/pi-wire";
 import type { UiNode } from "@oh-my-pi/pi-tui";
 import { type Block, defineRolePainter, EMPTY_BLOCK, type PaintContext } from "@oh-my-pi/pi-tui/term/paint";
 import { truncate, visibleWidth, wrap } from "@oh-my-pi/pi-tui/text/width";
+import { fgSgr } from "@oh-my-pi/pi-tui/theme/color";
+import { MAGIC_KEYWORDS, resolveSpecialCommandGlow, type SpecialSlashCommandGlow } from "../../../modes/magic-keywords";
 
 /** Terminal-only layout facts of the popup (its `term` prop). */
 export type PopupTerm = {
@@ -31,6 +33,50 @@ export type PopupItemTerm = { readonly glyph?: string; readonly label: string; r
 const PRIMARY_GAP = 2;
 const MIN_DESCRIPTION = 10;
 const DEFAULT_COLUMN = 32;
+const PALETTE_STOPS = 14;
+const PALETTE_SATURATION = 90;
+const MAGIC_KEYWORD_WORDS = new Set(MAGIC_KEYWORDS.map(keyword => keyword.word.toLowerCase()));
+const paletteCache = new Map<string, readonly string[]>();
+
+function glowPalette(glow: SpecialSlashCommandGlow): readonly string[] {
+	const [hueFrom, hueTo] = glow.hue;
+	const [lightFrom, lightTo] = glow.lightness ?? [62, 62];
+	const key = `${hueFrom},${hueTo},${lightFrom},${lightTo}`;
+	let stops = paletteCache.get(key);
+	if (stops) return stops;
+	stops = Array.from({ length: PALETTE_STOPS }, (_, i) => {
+		const t = i / PALETTE_STOPS;
+		const hue = Math.round((((hueFrom + t * (hueTo - hueFrom)) % 360) + 360) % 360);
+		const lightness = Math.round(lightFrom + t * (lightTo - lightFrom));
+		return Bun.color(`hsl(${hue}, ${PALETTE_SATURATION}%, ${lightness}%)`, "hex") ?? "#ffffff";
+	});
+	paletteCache.set(key, stops);
+	return stops;
+}
+
+function paintCommandLabel(cx: PaintContext, label: string): string | undefined {
+	const spaceIndex = label.search(/\s/);
+	const token = spaceIndex === -1 ? label : label.slice(0, spaceIndex);
+	if (!token) return undefined;
+	if (!token.startsWith("/") && !MAGIC_KEYWORD_WORDS.has(token.toLowerCase())) return undefined;
+
+	const glow = resolveSpecialCommandGlow(token);
+	const stops = glowPalette(glow);
+	const phase = cx.reduceMotion ? 0 : (cx.now() % glow.periodMs) / glow.periodMs;
+	const depth =
+		"depth" in cx.theme && (cx.theme.depth === "256" || cx.theme.depth === "16") ? cx.theme.depth : "truecolor";
+	const chars = Array.from(token);
+	let painted = "";
+	for (let i = 0; i < chars.length; i++) {
+		const color = stops[Math.floor(((i / chars.length + phase) % 1) * stops.length) % stops.length]!;
+		painted += `${fgSgr(color, depth)}${chars[i]!}`;
+	}
+	painted += "\x1b[39m";
+	if (glow.importance === "critical" || glow.importance === "high") {
+		painted = `\x1b[1m${painted}\x1b[22m`;
+	}
+	return `${painted}${label.slice(token.length)}`;
+}
 
 function plain(text: TspText | undefined): string {
 	if (text === undefined) return "";
@@ -91,19 +137,26 @@ function itemRows(
 				}
 			} else lines = [truncate(entry.detail, room, "")];
 			const indent = " ".repeat(start);
+			const styledLabel = paintCommandLabel(cx, label);
 			if (selected) {
-				return [
-					theme.fg("accent", `${prefix}${label}${spacing}${lines[0] ?? ""}`),
-					...lines.slice(1).map(line => theme.fg("accent", `${indent}${line}`)),
-				];
+				const firstRow =
+					styledLabel !== undefined
+						? `${theme.fg("accent", prefix)}${styledLabel}${theme.fg("accent", `${spacing}${lines[0] ?? ""}`)}`
+						: theme.fg("accent", `${prefix}${label}${spacing}${lines[0] ?? ""}`);
+				return [firstRow, ...lines.slice(1).map(line => theme.fg("accent", `${indent}${line}`))];
 			}
-			return [
-				`${prefix}${label}${theme.fg("muted", `${spacing}${lines[0] ?? ""}`)}`,
-				...lines.slice(1).map(line => theme.fg("muted", `${indent}${line}`)),
-			];
+			const firstRow =
+				styledLabel !== undefined
+					? `${prefix}${styledLabel}${theme.fg("muted", `${spacing}${lines[0] ?? ""}`)}`
+					: `${prefix}${label}${theme.fg("muted", `${spacing}${lines[0] ?? ""}`)}`;
+			return [firstRow, ...lines.slice(1).map(line => theme.fg("muted", `${indent}${line}`))];
 		}
 	}
 	const label = truncate(entry.label, Math.max(0, width - prefixWidth - 2), "");
+	const styledLabel = paintCommandLabel(cx, label);
+	if (styledLabel !== undefined) {
+		return [selected ? `${theme.fg("accent", prefix)}${styledLabel}` : `${prefix}${styledLabel}`];
+	}
 	return [selected ? theme.fg("accent", `${prefix}${label}`) : `${prefix}${label}`];
 }
 
