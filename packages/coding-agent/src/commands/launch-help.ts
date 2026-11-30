@@ -3,6 +3,21 @@ import { APP_NAME } from "@oh-my-pi/pi-utils/dirs";
 import { formatKey, keyHintPlatform } from "../ui/keys/format";
 import { CLI_THINKING_LEVELS } from "../thinking/levels";
 import { SERVICE_TIER_OPENAI_VALUES } from "../config/service-tier";
+import { formatSpecialCommandsLegend, shouldColorCli } from "../cli/special-command-ansi";
+
+const STATIC_EXAMPLES: readonly string[] = [
+	`# Interactive mode\n  ${APP_NAME}`,
+	`# Interactive mode with initial prompt\n  ${APP_NAME} "List all .ts files in src/"`,
+	`# Start working on a goal immediately\n  ${APP_NAME} --goal "Investigate the importer"`,
+	`# Include files in initial message\n  ${APP_NAME} @prompt.md @image.png "What color is the sky?"`,
+	`# Non-interactive mode (process and exit)\n  ${APP_NAME} -p "List all .ts files in src/"`,
+	`# Continue previous session\n  ${APP_NAME} --continue "What did we discuss?"`,
+	`# Pick a session back up after a crash, subagents included\n  ${APP_NAME} --restore ~/.omsk/agent/sessions/--path--/session.jsonl`,
+	`# Create a shell shortcut for a work profile\n  ${APP_NAME} --profile work --alias omp-work`,
+	`# Use different model (fuzzy matching)\n  ${APP_NAME} --model opus "Help me refactor this code"`,
+	`# Limit model cycling to specific models\n  ${APP_NAME} --models claude-sonnet,claude-haiku,gpt-4o`,
+	`# Export a session file to HTML\n  ${APP_NAME} --export ~/.omsk/agent/sessions/--path--/session.jsonl`,
+];
 
 export const launchHelp = {
 	description: "AI coding assistant",
@@ -160,17 +175,12 @@ export const launchHelp = {
 			description: "Override tools.approvalMode for this session (always-ask|always-ask-cached|write|yolo)",
 		}),
 	},
-	examples: [
-		`# Interactive mode\n  ${APP_NAME}`,
-		`# Interactive mode with initial prompt\n  ${APP_NAME} "List all .ts files in src/"`,
-		`# Start working on a goal immediately\n  ${APP_NAME} --goal "Investigate the importer"`,
-		`# Include files in initial message\n  ${APP_NAME} @prompt.md @image.png "What color is the sky?"`,
-		`# Non-interactive mode (process and exit)\n  ${APP_NAME} -p "List all .ts files in src/"`,
-		`# Continue previous session\n  ${APP_NAME} --continue "What did we discuss?"`,
-		`# Pick a session back up after a crash, subagents included\n  ${APP_NAME} --restore ~/.omsk/agent/sessions/--path--/session.jsonl`,
-		`# Create a shell shortcut for a work profile\n  ${APP_NAME} --profile work --alias omp-work`,
-		`# Use different model (fuzzy matching)\n  ${APP_NAME} --model opus "Help me refactor this code"`,
-		`# Limit model cycling to specific models\n  ${APP_NAME} --models claude-sonnet,claude-haiku,gpt-4o`,
-		`# Export a session file to HTML\n  ${APP_NAME} --export ~/.omsk/agent/sessions/--path--/session.jsonl`,
-	],
+	get examples(): string[] {
+		const legend = formatSpecialCommandsLegend({ color: shouldColorCli(process.stdout) });
+		const indentedLegend = legend
+			.split("\n")
+			.map(line => `  ${line}`)
+			.join("\n");
+		return [...STATIC_EXAMPLES, `# Special Commands & Magic Keywords\n${indentedLegend}`];
+	},
 } satisfies CommandMetadata;
