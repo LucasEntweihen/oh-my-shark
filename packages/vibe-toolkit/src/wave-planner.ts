@@ -34,10 +34,7 @@ function normalizePath(filePath: string): string {
 /**
  * Validates whether two tasks can safely execute in the same parallel wave.
  */
-export function areTasksDisjoint(
-	a: PlannedTask,
-	b: PlannedTask,
-): { safe: boolean; reason?: string } {
+export function areTasksDisjoint(a: PlannedTask, b: PlannedTask): { safe: boolean; reason?: string } {
 	// 1. Files must be specified
 	if (a.files.length === 0) {
 		return { safe: false, reason: `Task ${a.id} has no explicit Files declared (failsafe serial degradation)` };
@@ -150,7 +147,7 @@ export function planWaves(tasks: PlannedTask[]): WavePlanResult {
 	// before dependents regardless of input array order.
 	const inDegree = new Map<string, number>();
 	const dependents = new Map<string, string[]>();
-	const taskById = new Map<string, WaveTask>();
+	const taskById = new Map<string, PlannedTask>();
 	for (const task of tasks) {
 		taskById.set(task.id, task);
 		inDegree.set(task.id, 0);
@@ -167,7 +164,7 @@ export function planWaves(tasks: PlannedTask[]): WavePlanResult {
 	for (const task of tasks) {
 		if ((inDegree.get(task.id) ?? 0) === 0) ready.push(task.id);
 	}
-	const orderedTasks: WaveTask[] = [];
+	const orderedTasks: PlannedTask[] = [];
 	for (let head = 0; head < ready.length; head++) {
 		const id = ready[head]!;
 		orderedTasks.push(taskById.get(id)!);
@@ -228,7 +225,7 @@ export function planWaves(tasks: PlannedTask[]): WavePlanResult {
 				currentWave.tasks.push(task);
 				currentWave.disjointFiles.push(...task.files);
 				if (task.resources) {
-					currentWave.resourcesUsed.push(...task.resources.filter(r => r && r !== "none"));
+					currentWave.resourcesUsed.push(...task.resources.filter((r: string) => r && r !== "none"));
 				}
 				taskAssignedWave.set(task.id, targetWaveIdx);
 				break;
