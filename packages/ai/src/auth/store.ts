@@ -205,13 +205,6 @@ export interface CredentialUpstream {
 	 *
 	 * `signal` propagates the agent's cancel down to the broker fetch.
 	 */
-	/**
-	 * Providers whose usage {@link fetchUsageReports} and {@link getUsageReport}
-	 * do not cover, because the store keeps their logins on this machine.
-	 * `AuthStorage` probes them locally, as it would without those hooks.
-	 */
-	localUsageProviders(): ReadonlySet<Provider>;
-
 	fetchUsageReports(signal?: AbortSignal, provider?: Provider): Promise<UsageReport[] | null>;
 	/**
 	 * Optional store-supplied per-credential usage report lookup. When present,

@@ -1,5 +1,6 @@
 /** WAL-safe agy conversation checkpoints and copy-on-rewind forks. */
 import { Database } from "bun:sqlite";
+import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync, rmSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
@@ -64,7 +65,7 @@ export function forkConversation(
 		} finally {
 			source.close();
 		}
-		const fork = new Database(target, { create: false });
+		const fork = new Database(target, { readwrite: true, create: false });
 		try {
 			fork.transaction(() => {
 				assertIdentity(fork, sourceId);
@@ -154,7 +155,7 @@ function recordedFingerprint(store: string, checkpoint: AntigravityCliCheckpoint
 }
 
 function prefixFingerprint(db: Database, checkpoint: AntigravityCliCheckpoint): string {
-	const hash = new Bun.SHA256();
+	const hash = createHash("sha256");
 	const tables = [
 		["steps", checkpoint.steps],
 		["parent_references", checkpoint.steps],

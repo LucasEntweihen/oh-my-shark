@@ -103,10 +103,6 @@ export class HybridAuthCredentialStore implements AuthCredentialStore {
 		return this.#broker.refreshSnapshot();
 	}
 
-	localUsageProviders(): ReadonlySet<Provider> {
-		return this.#localProviders;
-	}
-
 	async listDisabledCredentials(provider?: string, signal?: AbortSignal): Promise<DisabledCredentialSummary[]> {
 		if (provider !== undefined && this.#localProviders.has(provider)) {
 			return (await this.#local.listDisabledCredentials(provider)).map(toHybridRow);

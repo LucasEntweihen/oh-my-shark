@@ -15,6 +15,7 @@ import {
 	iterateWithIdleTimeout,
 } from "../utils/idle-iterator";
 import type * as BedrockProvider from "./amazon-bedrock";
+import type * as CursorProvider from "./cursor";
 
 type ProviderStream<TApi extends Api> = (
 	model: Model<TApi>,
@@ -82,10 +83,6 @@ interface StreamLimits {
  */
 const GOOGLE_GEMINI_CLI_STREAM_LIMITS: StreamLimits = {
 	providerHandlesFirstEventTimeouts: true,
-};
-
-const GOOGLE_INTERACTIONS_STREAM_LIMITS: StreamLimits = {
-	providerHandlesStreamTimeouts: true,
 };
 
 const PROVIDER_HANDLED_STREAM_TIMEOUTS: StreamLimits = {
@@ -261,15 +258,6 @@ export const streamGoogleGeminiCli = createLazyProviderStream(
 	mod => mod.streamGoogleGeminiCli,
 	GOOGLE_GEMINI_CLI_STREAM_LIMITS,
 );
-
-/** Stream Gemini Interactions (per-user quota) through the shared watchdog. */
-export const streamGoogleInteractions = createLazyProviderStream(
-	() => import("./google-interactions"),
-	mod => mod.streamGoogleInteractions,
-	GOOGLE_INTERACTIONS_STREAM_LIMITS,
-);
-
-/** Stream the Vertex API through the shared watchdog. */
 
 /** Stream the Vertex API through the shared watchdog. */
 export const streamGoogleVertex = createLazyProviderStream(
