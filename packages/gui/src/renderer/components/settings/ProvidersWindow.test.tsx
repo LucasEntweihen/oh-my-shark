@@ -266,21 +266,21 @@ function providersResponse(data: ProvidersResult): RpcResponse {
 }
 
 const getProviders = vi.fn(async () => providersResponse(snapshot([row("anthropic")])));
-const getLogoutAccounts = vi.fn(
-	async (): Promise<RpcResponse> => ({
-		type: "response",
-		command: "get_logout_accounts",
-		success: true,
-		data: {
-			accounts: [{ credentialId: 1, provider: "anthropic", label: "a", detail: "", type: "oauth", active: true }],
-		},
-	}),
-);
+const getLogoutAccounts = vi.fn(async (): Promise<RpcResponse> => ({
+	type: "response",
+	command: "get_logout_accounts",
+	success: true,
+	data: {
+		accounts: [{ credentialId: 1, provider: "anthropic", label: "a", detail: "", type: "oauth", active: true }],
+	},
+}));
 const logout = vi.fn(async (): Promise<RpcResponse> => ({ type: "response", command: "logout", success: true }));
 const listProviders = vi.fn(async (): Promise<CustomProviderView[]> => []);
-const login = vi.fn(
-	async (_providerId: string): Promise<RpcResponse> => ({ type: "response", command: "login", success: true }),
-);
+const login = vi.fn(async (_providerId: string): Promise<RpcResponse> => ({
+	type: "response",
+	command: "login",
+	success: true,
+}));
 
 Object.assign(window as unknown as Record<string, unknown>, {
 	omsk: {

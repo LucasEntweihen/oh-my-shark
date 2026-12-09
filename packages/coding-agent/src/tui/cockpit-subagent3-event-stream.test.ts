@@ -1,9 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import {
-	DeepSeaCockpit,
-	type CockpitEventItem,
-	stripAnsi,
-} from "./deep-sea-command";
+import { DeepSeaCockpit, type CockpitEventItem, stripAnsi } from "./deep-sea-command";
 
 describe("Subagent 3: Live Event Stream & Provenance Engine", () => {
 	it("TDD 3.1: should render live event stream header with waveform icon", () => {
@@ -56,7 +52,7 @@ describe("Subagent 3: Live Event Stream & Provenance Engine", () => {
 		const cockpit = new DeepSeaCockpit();
 		const received: CockpitEventItem[] = [];
 
-		const unsubscribe = cockpit.onEvent((ev) => {
+		const unsubscribe = cockpit.onEvent(ev => {
 			received.push(ev);
 		});
 

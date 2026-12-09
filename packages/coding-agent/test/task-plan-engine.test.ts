@@ -62,9 +62,27 @@ describe("Oh My Shark — TaskPlanEngine (DAG & Dependency Management)", () => {
 	});
 
 	it("computes topological execution order respecting prerequisites", () => {
-		engine.addTask({ id: "deploy", title: "Deploy final", priority: "critical", status: "pending", dependencies: ["build", "test"] });
-		engine.addTask({ id: "test", title: "Executar testes", priority: "high", status: "pending", dependencies: ["build"] });
-		engine.addTask({ id: "build", title: "Compilar binarios", priority: "normal", status: "pending", dependencies: ["lint"] });
+		engine.addTask({
+			id: "deploy",
+			title: "Deploy final",
+			priority: "critical",
+			status: "pending",
+			dependencies: ["build", "test"],
+		});
+		engine.addTask({
+			id: "test",
+			title: "Executar testes",
+			priority: "high",
+			status: "pending",
+			dependencies: ["build"],
+		});
+		engine.addTask({
+			id: "build",
+			title: "Compilar binarios",
+			priority: "normal",
+			status: "pending",
+			dependencies: ["lint"],
+		});
 		engine.addTask({ id: "lint", title: "Verificar codigo", priority: "low", status: "pending", dependencies: [] });
 
 		const order = engine.getTopologicalOrder();
@@ -86,7 +104,13 @@ describe("Oh My Shark — TaskPlanEngine (DAG & Dependency Management)", () => {
 	it("plans selective execution (Option B) identifying missing dependencies", () => {
 		engine.addTask({ id: "setup", title: "Setup", priority: "normal", status: "pending", dependencies: [] });
 		engine.addTask({ id: "core", title: "Core", priority: "normal", status: "pending", dependencies: ["setup"] });
-		engine.addTask({ id: "feature", title: "Feature", priority: "normal", status: "pending", dependencies: ["core"] });
+		engine.addTask({
+			id: "feature",
+			title: "Feature",
+			priority: "normal",
+			status: "pending",
+			dependencies: ["core"],
+		});
 
 		// Usuário selecionou apenas 'feature'
 		const plan = engine.planSelectiveExecution(["feature"]);
@@ -100,7 +124,14 @@ describe("Oh My Shark — TaskPlanEngine (DAG & Dependency Management)", () => {
 	});
 
 	it("exports clean markdown and persists to storage", () => {
-		engine.addTask({ id: "doc", title: "Escrever docs", priority: "normal", status: "pending", dependencies: [], files: ["README.md"] });
+		engine.addTask({
+			id: "doc",
+			title: "Escrever docs",
+			priority: "normal",
+			status: "pending",
+			dependencies: [],
+			files: ["README.md"],
+		});
 		const md = engine.exportToMarkdown("Roadmap");
 		expect(md).toContain("# Roadmap");
 		expect(md).toContain("`doc`");
@@ -222,7 +253,9 @@ describe("Oh My Shark — Context & Token Optimizer", () => {
 		expect(res1.content).toBe(smallText);
 
 		// Texto gigante
-		const longLines = Array.from({ length: 100 }, (_, i) => `Log entry number ${i}: detailed operation message`).join("\n");
+		const longLines = Array.from({ length: 100 }, (_, i) => `Log entry number ${i}: detailed operation message`).join(
+			"\n",
+		);
 		const res2 = compactor.compactOutput("bash", longLines);
 		expect(res2.wasCompacted).toBe(true);
 		expect(res2.content).toContain("Context Optimizer");

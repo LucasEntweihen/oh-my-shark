@@ -17,9 +17,9 @@ describe("FreeAndLocalDiscovery", () => {
 	it("should provide catalog of 100% free cloud providers with free tiers", () => {
 		const providers = discovery.getFreeCloudProviders();
 		expect(providers.length).toBeGreaterThanOrEqual(4);
-		expect(providers.some((p) => p.id === "gemini-free")).toBe(true);
-		expect(providers.some((p) => p.id === "openrouter-free")).toBe(true);
-		expect(providers.some((p) => p.id === "groq-free")).toBe(true);
+		expect(providers.some(p => p.id === "gemini-free")).toBe(true);
+		expect(providers.some(p => p.id === "openrouter-free")).toBe(true);
+		expect(providers.some(p => p.id === "groq-free")).toBe(true);
 	});
 
 	it("should probe local endpoints safely without throwing errors if offline", async () => {
@@ -73,10 +73,10 @@ describe("FreeAndLocalDiscovery", () => {
 		}
 
 		// Verify key recommended free models are present
-		const allModels = providers.flatMap((p) => p.recommendedModels);
-		expect(allModels.some((m) => m.includes("deepseek-r1"))).toBe(true);
-		expect(allModels.some((m) => m.includes("gemini"))).toBe(true);
-		expect(allModels.some((m) => m.includes("llama-3.3-70b"))).toBe(true);
+		const allModels = providers.flatMap(p => p.recommendedModels);
+		expect(allModels.some(m => m.includes("deepseek-r1"))).toBe(true);
+		expect(allModels.some(m => m.includes("gemini"))).toBe(true);
+		expect(allModels.some(m => m.includes("llama-3.3-70b"))).toBe(true);
 	});
 
 	it("TDD 4: should detect GPU acceleration profile and details structure", () => {

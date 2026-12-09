@@ -4410,7 +4410,7 @@ async function createAgentSessionScoped(options: CreateAgentSessionOptions): Pro
 		// a mid-session model switch re-decides it. Prompt and agent (description
 		// pruning) must agree: every prompt rebuild re-syncs the agent's pruning.
 		const resolveInlineToolDescriptors = (): boolean =>
-			shouldInlineToolDescriptors(cfgInlineToolDescriptors.get(settings), (agent?.state.model ?? model)?.id);
+			shouldInlineToolDescriptors(cfgInlineToolDescriptors.get(settings), agent?.state.model ?? model);
 		// Latest memory backend instructions rendered for advisor system prompts.
 		// Populated by the initial rebuildSystemPrompt below (before the session is
 		// constructed) and refreshed on every later rebuild via

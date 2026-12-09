@@ -100,8 +100,10 @@ export class ProgressiveReader {
 				trimmed.startsWith("type ") ||
 				trimmed.startsWith("enum ") ||
 				trimmed.startsWith("function ") ||
-				trimmed.startsWith("const ") && trimmed.includes("= (") ||
-				/^(?:public|protected|private)?\s*(?:async)?\s*(?:static)?\s*[A-Za-z0-9_$]+\s*\([^)]*\)\s*[:{]/.test(trimmed)
+				(trimmed.startsWith("const ") && trimmed.includes("= (")) ||
+				/^(?:public|protected|private)?\s*(?:async)?\s*(?:static)?\s*[A-Za-z0-9_$]+\s*\([^)]*\)\s*[:{]/.test(
+					trimmed,
+				)
 			) {
 				outlineLines.push(`${i + 1}:${line}`);
 				const match = trimmed.match(/(?:class|interface|type|enum|function|const)\s+([A-Za-z0-9_$]+)/);
@@ -111,9 +113,10 @@ export class ProgressiveReader {
 			}
 		}
 
-		const content = outlineLines.length > 0
-			? `[Outline - Level 1: Declarations, Exports & Decorators]\n${outlineLines.join("\n")}`
-			: `[Empty or non-symbol outline: ${lines.length} lines]`;
+		const content =
+			outlineLines.length > 0
+				? `[Outline - Level 1: Declarations, Exports & Decorators]\n${outlineLines.join("\n")}`
+				: `[Empty or non-symbol outline: ${lines.length} lines]`;
 
 		return {
 			filePath,
@@ -240,9 +243,10 @@ export class ProgressiveReader {
 			}
 		}
 
-		const content = collectedLines.length > 0
-			? `[Targeted Symbols - Level 3: ${found.join(", ")}]\n${collectedLines.join("\n")}`
-			: `[No target symbols (${targetSymbols.join(", ")}) located in file]`;
+		const content =
+			collectedLines.length > 0
+				? `[Targeted Symbols - Level 3: ${found.join(", ")}]\n${collectedLines.join("\n")}`
+				: `[No target symbols (${targetSymbols.join(", ")}) located in file]`;
 
 		return {
 			filePath,

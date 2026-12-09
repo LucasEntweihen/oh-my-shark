@@ -642,7 +642,7 @@ describe("a month of operation", () => {
 		let missed = 0;
 		for (const task of tasks) {
 			const slots: number[] = [];
-			for (let at = nextFireAfter(task.schedule, T0); at !== null && at <= Date.now(); ) {
+			for (let at = nextFireAfter(task.schedule, T0); at !== null && at <= Date.now();) {
 				slots.push(at);
 				at = nextFireAfter(task.schedule, at);
 			}

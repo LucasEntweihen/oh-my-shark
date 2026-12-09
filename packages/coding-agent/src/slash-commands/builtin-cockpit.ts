@@ -254,10 +254,10 @@ export async function handleCockpitCommand(
 			const graph = cockpit.getMemoryGraph();
 			await runtime.output(
 				`🔄 Deep Sea Cockpit sincronizado com sucesso!\n` +
-				`  • Alterações: +${changes.totalAdded} / -${changes.totalRemoved} linhas (${changes.modifiedCount} arquivos, ${changes.checkpointsCount} checkpoints)\n` +
-				`  • Arquivos recentes rastreados: ${files.length}\n` +
-				`  • Nós na Mente em Teia: ${graph.nodes.length} nós, ${graph.edges.length} arestas\n` +
-				`  • Eventos registrados: ${cockpit.getRecentEvents().length}`,
+					`  • Alterações: +${changes.totalAdded} / -${changes.totalRemoved} linhas (${changes.modifiedCount} arquivos, ${changes.checkpointsCount} checkpoints)\n` +
+					`  • Arquivos recentes rastreados: ${files.length}\n` +
+					`  • Nós na Mente em Teia: ${graph.nodes.length} nós, ${graph.edges.length} arestas\n` +
+					`  • Eventos registrados: ${cockpit.getRecentEvents().length}`,
 			);
 			return commandConsumed();
 		}
@@ -296,8 +296,8 @@ export async function handleDiffCommand(
 			detailed.length > 0
 				? detailed.map(file => `  • ${file.path} (+${file.linesAdded} / -${file.linesRemoved}) [${file.status}]`)
 				: cockpit
-					.getRecentFiles()
-					.map(file => `  • ${file.path} (+${file.linesAdded} / -${file.linesRemoved}) [git]`);
+						.getRecentFiles()
+						.map(file => `  • ${file.path} (+${file.linesAdded} / -${file.linesRemoved}) [git]`);
 
 		const lines: string[] = [
 			"🔮 Live Diff & Changes Monitor:",

@@ -7,10 +7,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { computeContentHash } from "../core/skill-parser";
 import { fetchRemoteSkill } from "../discovery/github-discovery";
-import {
-	getDefaultProjectSkillsDir,
-	getDefaultUserInstalledSkillsDir,
-} from "../discovery/local-discovery";
+import { getDefaultProjectSkillsDir, getDefaultUserInstalledSkillsDir } from "../discovery/local-discovery";
 import type { SkillManifest } from "../types";
 
 export interface SkillUpdateItem {
@@ -97,12 +94,12 @@ export async function updateSingleSkill(skillDir: string): Promise<SkillUpdateIt
 /**
  * Updates all skills installed in the specified or default scopes.
  */
-export async function updateAllSkills(options: { scope?: "user" | "project"; cwd?: string; home?: string } = {}): Promise<SkillUpdateReport> {
+export async function updateAllSkills(
+	options: { scope?: "user" | "project"; cwd?: string; home?: string } = {},
+): Promise<SkillUpdateReport> {
 	const scope = options.scope || "user";
 	const baseDir =
-		scope === "user"
-			? getDefaultUserInstalledSkillsDir(options.home)
-			: getDefaultProjectSkillsDir(options.cwd);
+		scope === "user" ? getDefaultUserInstalledSkillsDir(options.home) : getDefaultProjectSkillsDir(options.cwd);
 
 	const results: SkillUpdateItem[] = [];
 

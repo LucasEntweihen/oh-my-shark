@@ -1001,23 +1001,24 @@ export function Sidebar() {
 				)}
 				{/* The status slot lines titles up under the group icon; idle rows leave it empty. */}
 				<span data-sidebar-session-icon className="mr-2 flex w-4 shrink-0 justify-center">
-					{disclosure && !selecting && (
-						// The sidebar has no free column for a chevron: the signal slot
-						// shows it while the row is hovered or focused (plan/24 §3.1),
-						// so titles stay aligned whether or not a row has a family.
-						<button
-							type="button"
-							tabIndex={-1}
-							aria-label={disclosureLabel}
-							onClick={event => {
-								event.stopPropagation();
-								disclosure.toggle();
-							}}
-							className="hidden h-4 w-4 items-center justify-center rounded text-[var(--omsk-dim)] group-hover:flex group-focus-visible:flex hover:text-[var(--omsk-text)]"
-						>
-							{disclosure.expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-						</button>
-					)}
+					{disclosure &&
+						!selecting && (
+							// The sidebar has no free column for a chevron: the signal slot
+							// shows it while the row is hovered or focused (plan/24 §3.1),
+							// so titles stay aligned whether or not a row has a family.
+							<button
+								type="button"
+								tabIndex={-1}
+								aria-label={disclosureLabel}
+								onClick={event => {
+									event.stopPropagation();
+									disclosure.toggle();
+								}}
+								className="hidden h-4 w-4 items-center justify-center rounded text-[var(--omsk-dim)] group-hover:flex group-focus-visible:flex hover:text-[var(--omsk-text)]"
+							>
+								{disclosure.expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+							</button>
+						)}
 					{selecting ? (
 						<SelectIcon
 							size={14}

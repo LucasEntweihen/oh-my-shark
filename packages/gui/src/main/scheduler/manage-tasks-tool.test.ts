@@ -73,15 +73,14 @@ function deps(overrides: Partial<ManageTasksDeps> = {}): ManageTasksDeps {
 		limits: DEFAULT_LIMITS,
 		tasks: () => TASKS,
 		models: async () => ["anthropic/claude-opus-5-5", "openai/gpt-5.5"],
-		updateTask: vi.fn(
-			(id: string, config: TaskConfig): TaskSaveResult => ({ ok: true, task: { ...byId(id), ...config } }),
-		),
-		setTaskEnabled: vi.fn(
-			(id: string, enabled: boolean): TaskSaveResult => ({
-				ok: true,
-				task: { ...byId(id), state: enabled ? "active" : "paused" },
-			}),
-		),
+		updateTask: vi.fn((id: string, config: TaskConfig): TaskSaveResult => ({
+			ok: true,
+			task: { ...byId(id), ...config },
+		})),
+		setTaskEnabled: vi.fn((id: string, enabled: boolean): TaskSaveResult => ({
+			ok: true,
+			task: { ...byId(id), state: enabled ? "active" : "paused" },
+		})),
 		archiveTask: vi.fn(),
 		cancelled: () => false,
 		...overrides,

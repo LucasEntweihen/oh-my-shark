@@ -32,20 +32,18 @@ function provider(id: string, disabled: boolean): ProviderInfo {
 	return { id, name: id, authenticated: true, loginAvailable: false, disabled, modelCount: 1 };
 }
 
-const command = vi.fn(
-	async (): Promise<RpcResponse> => ({
-		type: "response",
-		command: "get_providers",
-		success: true,
-		data: {
-			providers: [provider("live-one", false), provider("off-one", true)],
-			models: [],
-			discoveryStates: [],
-			refreshPending: false,
-			generation: 1,
-		} satisfies ProvidersResult,
-	}),
-);
+const command = vi.fn(async (): Promise<RpcResponse> => ({
+	type: "response",
+	command: "get_providers",
+	success: true,
+	data: {
+		providers: [provider("live-one", false), provider("off-one", true)],
+		models: [],
+		discoveryStates: [],
+		refreshPending: false,
+		generation: 1,
+	} satisfies ProvidersResult,
+}));
 
 Object.assign(window as unknown as Record<string, unknown>, { omsk: { rpc: { command } } });
 

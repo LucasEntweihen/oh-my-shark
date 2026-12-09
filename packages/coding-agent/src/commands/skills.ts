@@ -11,16 +11,7 @@ function initTheme(name?: string): void {
 	setCurrentTheme(loadThemeSync(name ?? "dark"));
 }
 
-const ACTIONS: SkillsAction[] = [
-	"search",
-	"install",
-	"list",
-	"inspect",
-	"update",
-	"uninstall",
-	"doctor",
-	"config",
-];
+const ACTIONS: SkillsAction[] = ["search", "install", "list", "inspect", "update", "uninstall", "doctor", "config"];
 
 export default class Skills extends Command {
 	static description = commandHelp.description;

@@ -30,17 +30,7 @@ const DEFAULT_IGNORED_DIRS = new Set([
 	".turbo",
 ]);
 
-const SUPPORTED_EXTENSIONS = new Set([
-	".ts",
-	".tsx",
-	".js",
-	".jsx",
-	".mjs",
-	".cjs",
-	".py",
-	".rs",
-	".go",
-]);
+const SUPPORTED_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".rs", ".go"]);
 
 /**
  * Recursively scans files in targetDir and identifies any code files exceeding the max line limit.

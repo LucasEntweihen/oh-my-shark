@@ -608,17 +608,15 @@ export class Scheduler {
 					this.#changed();
 				},
 			})
-			.catch(
-				(error): RunResult => ({
-					state: "failed",
-					startedAt: run.startedAt ?? this.#deps.now(),
-					endedAt: this.#deps.now(),
-					blocked: [],
-					changedFiles: [],
-					verification: { state: "none" },
-					error: { message: error instanceof Error ? error.message : String(error), kind: "other" },
-				}),
-			)
+			.catch((error): RunResult => ({
+				state: "failed",
+				startedAt: run.startedAt ?? this.#deps.now(),
+				endedAt: this.#deps.now(),
+				blocked: [],
+				changedFiles: [],
+				verification: { state: "none" },
+				error: { message: error instanceof Error ? error.message : String(error), kind: "other" },
+			}))
 			.then(result => this.#settle(entry, result));
 		this.#changed();
 	}

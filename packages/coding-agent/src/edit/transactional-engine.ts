@@ -152,7 +152,9 @@ export class TransactionalEditEngine {
 		const rel = path.relative(this.baseDir, abs);
 
 		if (rel.startsWith("..") || path.isAbsolute(rel)) {
-			throw new Error(`Workspace confinement violation: path '${targetPath}' is outside workspace '${this.baseDir}'`);
+			throw new Error(
+				`Workspace confinement violation: path '${targetPath}' is outside workspace '${this.baseDir}'`,
+			);
 		}
 		return abs;
 	}
@@ -308,7 +310,7 @@ export class TransactionalEditEngine {
 	public async rollback(checkpointId?: string, options: RollbackOptions = {}): Promise<RollbackResult> {
 		const target = checkpointId
 			? this.resolveCheckpoint(checkpointId)
-			: [...this.checkpoints].reverse().find((c) => c.status !== "rolled_back");
+			: [...this.checkpoints].reverse().find(c => c.status !== "rolled_back");
 
 		if (!target) {
 			return { rolledBackFiles: [], conflicts: [] };
@@ -369,7 +371,7 @@ export class TransactionalEditEngine {
 	 * Lists all recorded checkpoints.
 	 */
 	public listCheckpoints(): CheckpointInfo[] {
-		return this.checkpoints.map((c) => ({
+		return this.checkpoints.map(c => ({
 			id: c.id,
 			timestamp: c.timestamp,
 			label: c.label,
@@ -434,7 +436,9 @@ export class TransactionalEditEngine {
 
 		for (const row of rows) {
 			const files = new Map<string, FileSnapshot>();
-			const fileRows = this.sqliteDb.prepare(`SELECT * FROM tx_checkpoint_files WHERE checkpoint_id = ?`).all(row.id) as Array<{
+			const fileRows = this.sqliteDb
+				.prepare(`SELECT * FROM tx_checkpoint_files WHERE checkpoint_id = ?`)
+				.all(row.id) as Array<{
 				checkpoint_id: string;
 				path: string;
 				existed: number;
@@ -469,8 +473,9 @@ export class TransactionalEditEngine {
 	 * Calculates exact diff statistics for all files modified in the active or most recent checkpoints.
 	 */
 	public async getDetailedDiff(checkpointId?: string): Promise<FileChangeDiff[]> {
-		const target = this.resolveCheckpoint(checkpointId ?? this.activeCheckpointId)
-			?? [...this.checkpoints].reverse().find((c) => c.status !== "rolled_back");
+		const target =
+			this.resolveCheckpoint(checkpointId ?? this.activeCheckpointId) ??
+			[...this.checkpoints].reverse().find(c => c.status !== "rolled_back");
 
 		if (!target) {
 			return [];
@@ -562,7 +567,7 @@ export class TransactionalEditEngine {
 
 	private resolveCheckpoint(id?: string | null): Checkpoint | undefined {
 		if (!id) return undefined;
-		return this.checkpoints.find((c) => c.id === id);
+		return this.checkpoints.find(c => c.id === id);
 	}
 }
 

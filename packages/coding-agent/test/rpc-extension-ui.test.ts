@@ -1585,7 +1585,11 @@ describe("RPC ask dialog", () => {
 					await send({ type: "extension_ui_response", id: frame.id, cancelled: true });
 				} else if (frame.type === "extension_ui_request" && frame.method === "form") {
 					formRequests.push(frame);
-					await send({ type: "extension_ui_response", id: frame.id, ...(Array.isArray(frame.sections) ? { formData: { db: "sqlite" } } : { data: { db: "pg" } }) });
+					await send({
+						type: "extension_ui_response",
+						id: frame.id,
+						...(Array.isArray(frame.sections) ? { formData: { db: "sqlite" } } : { data: { db: "pg" } }),
+					});
 				} else if (frame.type === "tool_execution_end" && frame.toolName === "ask") {
 					toolResults.push(frame.result);
 				} else if (frame.type === "prompt_result" && frame.id === "default-form") {

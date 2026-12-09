@@ -157,7 +157,12 @@ export function buildUniversalSkillRecord(
 	let description = typeof parsed.frontmatter.description === "string" ? parsed.frontmatter.description.trim() : "";
 	if (!description) {
 		const overview = parsed.sections.get("overview") || parsed.sections.get("objective") || "";
-		description = overview.split("\n")[0]?.replace(/^#+\s*/, "").slice(0, 200).trim() || "";
+		description =
+			overview
+				.split("\n")[0]
+				?.replace(/^#+\s*/, "")
+				.slice(0, 200)
+				.trim() || "";
 	}
 
 	const hide =

@@ -27,10 +27,10 @@ const listRes = await fetch(`https://api.github.com/repos/LucasEntweihen/oh-my-s
 	},
 });
 const existingAssets = (await listRes.json()) as GitHubAsset[];
-const existingNames = new Set(Array.isArray(existingAssets) ? existingAssets.map((a) => a.name) : []);
+const existingNames = new Set(Array.isArray(existingAssets) ? existingAssets.map(a => a.name) : []);
 console.log("Already uploaded:", Array.from(existingNames));
 
-const allAssets = fs.readdirSync(binariesDir).filter((f) => !f.endsWith(".old") && !f.endsWith(".tmp"));
+const allAssets = fs.readdirSync(binariesDir).filter(f => !f.endsWith(".old") && !f.endsWith(".tmp"));
 
 for (const assetName of allAssets) {
 	if (existingNames.has(assetName)) {
@@ -44,15 +44,19 @@ for (const assetName of allAssets) {
 	console.log(`[UPLOADING] ${assetName} (${sizeMB} MB)...`);
 
 	const uploadUrl = `https://uploads.github.com/repos/LucasEntweihen/oh-my-shark/releases/${releaseId}/assets?name=${encodeURIComponent(assetName)}`;
-	
+
 	const curlProc = Bun.spawnSync([
 		"curl",
 		"-fL",
 		"--http1.1",
-		"-X", "POST",
-		"-H", `Authorization: token ${token}`,
-		"-H", "Content-Type: application/octet-stream",
-		"--data-binary", `@${filePath}`,
+		"-X",
+		"POST",
+		"-H",
+		`Authorization: token ${token}`,
+		"-H",
+		"Content-Type: application/octet-stream",
+		"--data-binary",
+		`@${filePath}`,
 		uploadUrl,
 	]);
 

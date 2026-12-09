@@ -81,7 +81,7 @@ function useCountdown(request: ExtensionUIRequest | null): number | null {
 			: request && request.method === "confirm"
 				? request.timeout
 				: request &&
-						(request.method === "input" ||
+					  (request.method === "input" ||
 							request.method === "askDialog" ||
 							request.method === "ask" ||
 							request.method === "form")

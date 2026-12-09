@@ -744,26 +744,98 @@ export type RpcResponse =
 	  }
 
 	// OMSK Orchestrator & Shark responses
-	| { id?: string; type: "response"; command: "orchestrator_get_state"; success: true; data: { activeRun: RpcOrchestratorRun | null; runs: RpcOrchestratorRunSummary[] } }
+	| {
+			id?: string;
+			type: "response";
+			command: "orchestrator_get_state";
+			success: true;
+			data: { activeRun: RpcOrchestratorRun | null; runs: RpcOrchestratorRunSummary[] };
+	  }
 	| { id?: string; type: "response"; command: "orchestrator_plan"; success: true; data: { run: RpcOrchestratorRun } }
 	| { id?: string; type: "response"; command: "orchestrator_start"; success: true; data: { run: RpcOrchestratorRun } }
-	| { id?: string; type: "response"; command: "orchestrator_approve_plan"; success: true; data: { run: RpcOrchestratorRun } }
-	| { id?: string; type: "response"; command: "orchestrator_reject_plan"; success: true; data: { run: RpcOrchestratorRun } }
-	| { id?: string; type: "response"; command: "orchestrator_steer_worker"; success: true; data: { ok: boolean; worker?: RpcOrchestratorWorker } }
+	| {
+			id?: string;
+			type: "response";
+			command: "orchestrator_approve_plan";
+			success: true;
+			data: { run: RpcOrchestratorRun };
+	  }
+	| {
+			id?: string;
+			type: "response";
+			command: "orchestrator_reject_plan";
+			success: true;
+			data: { run: RpcOrchestratorRun };
+	  }
+	| {
+			id?: string;
+			type: "response";
+			command: "orchestrator_steer_worker";
+			success: true;
+			data: { ok: boolean; worker?: RpcOrchestratorWorker };
+	  }
 	| { id?: string; type: "response"; command: "orchestrator_pause"; success: true; data: { run: RpcOrchestratorRun } }
 	| { id?: string; type: "response"; command: "orchestrator_resume"; success: true; data: { run: RpcOrchestratorRun } }
 	| { id?: string; type: "response"; command: "orchestrator_abort"; success: true; data: { run: RpcOrchestratorRun } }
-	| { id?: string; type: "response"; command: "orchestrator_verify_wave"; success: true; data: { passed: boolean; report: RpcVerificationGateResult; run: RpcOrchestratorRun } }
-	| { id?: string; type: "response"; command: "orchestrator_rollback_wave"; success: true; data: { rolledBackFiles: string[]; run: RpcOrchestratorRun } }
+	| {
+			id?: string;
+			type: "response";
+			command: "orchestrator_verify_wave";
+			success: true;
+			data: { passed: boolean; report: RpcVerificationGateResult; run: RpcOrchestratorRun };
+	  }
+	| {
+			id?: string;
+			type: "response";
+			command: "orchestrator_rollback_wave";
+			success: true;
+			data: { rolledBackFiles: string[]; run: RpcOrchestratorRun };
+	  }
 	| { id?: string; type: "response"; command: "shark_get_status"; success: true; data: RpcSharkStatusSnapshot }
-	| { id?: string; type: "response"; command: "shark_get_events"; success: true; data: { events: RpcSharkEventRecord[] } }
+	| {
+			id?: string;
+			type: "response";
+			command: "shark_get_events";
+			success: true;
+			data: { events: RpcSharkEventRecord[] };
+	  }
 	| { id?: string; type: "response"; command: "shark_impact_analysis"; success: true; data: RpcSharkImpactResult }
-	| { id?: string; type: "response"; command: "shark_get_capabilities"; success: true; data: { capabilities: RpcSharkCapabilityInfo[] } }
-	| { id?: string; type: "response"; command: "shark_get_checkpoints"; success: true; data: { checkpoints: RpcSharkCheckpointInfo[]; changes: RpcSharkChangesSummary } }
-	| { id?: string; type: "response"; command: "shark_rollback_checkpoint"; success: true; data: { rolledBackFiles: string[]; conflicts: string[] } }
-	| { id?: string; type: "response"; command: "shark_teia_search"; success: true; data: { nodes: RpcTeiaNodeInfo[]; edges: RpcTeiaEdgeInfo[] } }
+	| {
+			id?: string;
+			type: "response";
+			command: "shark_get_capabilities";
+			success: true;
+			data: { capabilities: RpcSharkCapabilityInfo[] };
+	  }
+	| {
+			id?: string;
+			type: "response";
+			command: "shark_get_checkpoints";
+			success: true;
+			data: { checkpoints: RpcSharkCheckpointInfo[]; changes: RpcSharkChangesSummary };
+	  }
+	| {
+			id?: string;
+			type: "response";
+			command: "shark_rollback_checkpoint";
+			success: true;
+			data: { rolledBackFiles: string[]; conflicts: string[] };
+	  }
+	| {
+			id?: string;
+			type: "response";
+			command: "shark_teia_search";
+			success: true;
+			data: { nodes: RpcTeiaNodeInfo[]; edges: RpcTeiaEdgeInfo[] };
+	  }
 	| { id?: string; type: "response"; command: "shark_teia_record_decision"; success: true; data: { id: string } }
-	| { id?: string; type: "response"; command: "shark_set_cockpit_config"; success: true; data: { config: Record<string, unknown> } }
+	| {
+			id?: string;
+			type: "response";
+			command: "shark_set_cockpit_config";
+			success: true;
+			data: { config: Record<string, unknown> };
+	  }
 
 	// Error response (any command can fail); `code` is an optional machine-readable reason.
 	| { id?: string; type: "response"; command: string; success: false; error: string; code?: string };

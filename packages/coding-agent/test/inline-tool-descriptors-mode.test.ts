@@ -25,4 +25,30 @@ describe("shouldInlineToolDescriptors", () => {
 		expect(shouldInlineToolDescriptors(undefined, "gemini-3-pro")).toBe(true);
 		expect(shouldInlineToolDescriptors(undefined, "claude-opus-4-8")).toBe(false);
 	});
+
+	test("never inlines for antigravity-cli (antigravity-acp) models, even when set to on", () => {
+		expect(
+			shouldInlineToolDescriptors("auto", {
+				id: "gemini-3.8-flash",
+				api: "antigravity-acp",
+				provider: "antigravity-cli",
+			}),
+		).toBe(false);
+		expect(
+			shouldInlineToolDescriptors("on", {
+				id: "gemini-4-hydrogen",
+				api: "antigravity-acp",
+				provider: "antigravity-cli",
+			}),
+		).toBe(false);
+		expect(shouldInlineToolDescriptors("auto", "antigravity-cli/gemini-4-hydrogen")).toBe(false);
+		expect(shouldInlineToolDescriptors("on", "antigravity-cli/gemini-3.8-flash")).toBe(false);
+		expect(
+			shouldInlineToolDescriptors("auto", {
+				id: "gemini-3.8-flash",
+				api: "google-gemini-cli",
+				provider: "google-antigravity",
+			}),
+		).toBe(true);
+	});
 });

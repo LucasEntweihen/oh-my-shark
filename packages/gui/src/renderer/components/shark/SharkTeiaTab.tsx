@@ -121,12 +121,7 @@ export function SharkTeiaTab({ nodes, edges, loading, onSearch, onRecordDecision
 						<Layers size={13} />
 						{colorMode === "kind" ? "By Kind" : "By Cluster"}
 					</Button>
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={() => setShowLabels(v => !v)}
-						title="Toggle node labels"
-					>
+					<Button variant="ghost" size="sm" onClick={() => setShowLabels(v => !v)} title="Toggle node labels">
 						{showLabels ? <Eye size={13} /> : <EyeOff size={13} />}
 					</Button>
 					<Button
@@ -362,7 +357,9 @@ export function SharkTeiaTab({ nodes, edges, loading, onSearch, onRecordDecision
 						))}
 					</div>
 					<div className="max-h-72 space-y-1.5 overflow-y-auto rounded-xl border border-[var(--omsk-border-muted)] p-3">
-						<div className="text-omsk-xs font-semibold text-[var(--omsk-muted)]">Edges ({visibleEdges.length})</div>
+						<div className="text-omsk-xs font-semibold text-[var(--omsk-muted)]">
+							Edges ({visibleEdges.length})
+						</div>
 						{visibleEdges.map(edge => (
 							<div
 								key={edge.id}

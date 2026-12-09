@@ -38,8 +38,8 @@ function ok(command: string, data?: unknown): RpcResponse {
 	return { type: "response", command, success: true, data };
 }
 
-const getSshHosts = vi.fn(
-	async (): Promise<RpcResponse> => ok("get_ssh_hosts", hostsResult([host({ name: "builder" })])),
+const getSshHosts = vi.fn(async (): Promise<RpcResponse> =>
+	ok("get_ssh_hosts", hostsResult([host({ name: "builder" })])),
 );
 const sshManage = vi.fn(async (): Promise<RpcResponse> => ok("ssh_manage", { deleted: true }));
 

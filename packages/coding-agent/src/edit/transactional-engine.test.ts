@@ -20,7 +20,7 @@ describe("TransactionalEditEngine", () => {
 				await fs.rm(tempDir, { recursive: true, force: true });
 				break;
 			} catch {
-				await new Promise((r) => setTimeout(r, 60));
+				await new Promise(r => setTimeout(r, 60));
 			}
 		}
 	});
@@ -87,14 +87,10 @@ describe("TransactionalEditEngine", () => {
 		expect(engine.assertWithinWorkspace(insidePath)).toBe(path.resolve(insidePath));
 
 		const outsidePath = path.join(tempDir, "..", "outside-secret.txt");
-		expect(() => engine.assertWithinWorkspace(outsidePath)).toThrow(
-			"Workspace confinement violation"
-		);
+		expect(() => engine.assertWithinWorkspace(outsidePath)).toThrow("Workspace confinement violation");
 
 		// Confinement check must also fail on recordBeforeModification
-		await expect(engine.recordBeforeModification(outsidePath)).rejects.toThrow(
-			"Workspace confinement violation"
-		);
+		await expect(engine.recordBeforeModification(outsidePath)).rejects.toThrow("Workspace confinement violation");
 	});
 
 	it("TDD 2: should detect external conflicts during rollback and preserve external edits without force", async () => {

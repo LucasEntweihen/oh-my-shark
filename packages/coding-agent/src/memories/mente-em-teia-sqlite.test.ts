@@ -22,7 +22,7 @@ describe("MenteEmTeiaStore (SQLite Provenance & Evidence Graph)", () => {
 				await fs.rm(tempDir, { recursive: true, force: true });
 				break;
 			} catch {
-				await new Promise((r) => setTimeout(r, 60));
+				await new Promise(r => setTimeout(r, 60));
 			}
 		}
 	});
@@ -57,7 +57,7 @@ describe("MenteEmTeiaStore (SQLite Provenance & Evidence Graph)", () => {
 		expect(testId).toStartWith("test_");
 		const snapshot = store.exportGraphSnapshot();
 		expect(snapshot.nodes.length).toBeGreaterThan(0);
-		expect(snapshot.edges.some((e) => e.relation === "tests")).toBe(true);
+		expect(snapshot.edges.some(e => e.relation === "tests")).toBe(true);
 	});
 
 	// --- 5+ NEW TDD SPECIFIC TESTS ---
@@ -87,11 +87,9 @@ describe("MenteEmTeiaStore (SQLite Provenance & Evidence Graph)", () => {
 	});
 
 	it("TDD 2: should invalidate knowledge nodes with explicit reason tracking", () => {
-		const decisionId = store.recordDecision(
-			"Legacy Memory Model",
-			"Used in-memory maps without persistence.",
-			["legacy-memory.ts"],
-		);
+		const decisionId = store.recordDecision("Legacy Memory Model", "Used in-memory maps without persistence.", [
+			"legacy-memory.ts",
+		]);
 
 		const beforeNode = store.getNode(decisionId);
 		expect(beforeNode?.metadata?.invalidated).toBeUndefined();
@@ -110,37 +108,33 @@ describe("MenteEmTeiaStore (SQLite Provenance & Evidence Graph)", () => {
 		const testId = store.recordTestEvidence("jwt.test.ts", targetFile, true);
 
 		const connectedBefore = store.getConnectedGraph(`file:${targetFile}`);
-		expect(connectedBefore?.incoming.some((e) => e.confidence > 0)).toBe(true);
+		expect(connectedBefore?.incoming.some(e => e.confidence > 0)).toBe(true);
 
 		const invalidatedCount = store.invalidateEdgesForFile(targetFile, "File refactored to session cookies");
 		expect(invalidatedCount).toBeGreaterThanOrEqual(1);
 
 		const connectedAfter = store.getConnectedGraph(`file:${targetFile}`);
-		const testEdge = connectedAfter?.incoming.find((e) => e.node.id === testId);
+		const testEdge = connectedAfter?.incoming.find(e => e.node.id === testId);
 		expect(testEdge?.confidence).toBe(0);
 
 		// An invalidation node and edge must exist
-		expect(connectedAfter?.incoming.some((e) => e.relation === "invalidates")).toBe(true);
+		expect(connectedAfter?.incoming.some(e => e.relation === "invalidates")).toBe(true);
 	});
 
 	it("TDD 4: should traverse multi-hop subgraphs up to maxDepth without cyclical loops", () => {
 		// Graph structure: Decision -> File -> Test -> Evidence
-		const decisionId = store.recordDecision(
-			"Use SQLite WAL",
-			"Enables high concurrency.",
-			["src/db.ts"],
-		);
+		const decisionId = store.recordDecision("Use SQLite WAL", "Enables high concurrency.", ["src/db.ts"]);
 
 		const testId = store.recordTestRun("db.test.ts", "src/db.ts", true, 8, 45);
 
 		// 1 hop from decision: decision + src/db.ts
 		const hop1 = store.getMultiHopSubgraph(decisionId, 1);
-		expect(hop1.nodes.map((n) => n.id)).toContain(decisionId);
-		expect(hop1.nodes.map((n) => n.id)).toContain("file:src/db.ts");
+		expect(hop1.nodes.map(n => n.id)).toContain(decisionId);
+		expect(hop1.nodes.map(n => n.id)).toContain("file:src/db.ts");
 
 		// 2 hops from decision: decision + src/db.ts + db.test.ts
 		const hop2 = store.getMultiHopSubgraph(decisionId, 2);
-		expect(hop2.nodes.map((n) => n.id)).toContain(testId);
+		expect(hop2.nodes.map(n => n.id)).toContain(testId);
 		expect(hop2.nodes.length).toBeGreaterThanOrEqual(3);
 		expect(hop2.edges.length).toBeGreaterThanOrEqual(2);
 	});

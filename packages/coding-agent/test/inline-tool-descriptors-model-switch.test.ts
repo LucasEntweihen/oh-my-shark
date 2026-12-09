@@ -18,6 +18,7 @@ import { removeWithRetries, Snowflake } from "@oh-my-pi/pi-utils";
 describe("inline tool descriptors across model switches", () => {
 	const gemini = getBundledModel("google", "gemini-3-pro-preview");
 	const glm = getBundledModel("opencode-go", "glm-5.3-flash");
+	const agyGemini = getBundledModel("antigravity-cli", "gemini-3.8-flash");
 	let dir: string;
 	let authStorage: AuthStorage;
 	let modelRegistry: ModelRegistry;
@@ -29,6 +30,15 @@ describe("inline tool descriptors across model switches", () => {
 		authStorage = await AuthStorage.create(path.join(dir, "auth.db"));
 		authStorage.keys.setRuntime("google", "test-key");
 		authStorage.keys.setRuntime("opencode-go", "test-key");
+		authStorage.keys.setRuntime(
+			"antigravity-cli",
+			JSON.stringify({
+				token: "test-token",
+				refreshToken: "test-refresh",
+				expiresAt: 9_999_999_999_999,
+				email: "test@example.com",
+			}),
+		);
 		modelRegistry = new ModelRegistry(authStorage);
 	});
 
@@ -165,5 +175,40 @@ describe("inline tool descriptors across model switches", () => {
 		const [fallbackModelId, fallbackDescription] = sentReadDescriptions.at(-1)!;
 		expect(fallbackModelId).toBe(glm.id);
 		expect(fallbackDescription).not.toBe("");
+	});
+
+	it("keeps schema descriptions and omits inlined namespace functions on antigravity-cli Gemini models", async () => {
+		const { session } = await createAgentSession({
+			cwd: dir,
+			agentDir: dir,
+			modelRegistry,
+			sessionManager: SessionManager.inMemory(),
+			settings: Settings.isolated({ inlineToolDescriptors: "auto" }),
+			model: gemini,
+			disableExtensionDiscovery: true,
+			skills: [],
+			contextFiles: [],
+			promptTemplates: [],
+			slashCommands: [],
+			enableMCP: false,
+			enableLsp: false,
+			skipPythonPreflight: true,
+			toolNames: ["read"],
+		});
+		sessions.push(session);
+
+		const onGemini = await providerView(session);
+		expect(onGemini.readDescription).toBe("");
+		expect(onGemini.prompt).toContain("type read = (");
+
+		await session.setModel(agyGemini);
+		const onAgy = await providerView(session);
+		expect(onAgy.readDescription).not.toBe("");
+		expect(onAgy.prompt).not.toContain("type read = (");
+
+		await session.setModel(gemini);
+		const back = await providerView(session);
+		expect(back.readDescription).toBe("");
+		expect(back.prompt).toContain("type read = (");
 	});
 });

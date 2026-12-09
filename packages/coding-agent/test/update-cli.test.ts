@@ -183,7 +183,6 @@ describe("getLatestRelease fork resolution", () => {
 		expect(seen).toEqual([METADATA_URL]);
 	});
 
-
 	it("sends the GitHub token when one is configured", async () => {
 		const seen: string[] = [];
 		const authHeaders: Array<string | null> = [];
@@ -978,7 +977,7 @@ describe("update-cli concurrent binary updates", () => {
 		const loadedTheme = await getThemeByName("dark");
 		if (!loadedTheme) throw new Error("theme unavailable");
 		setThemeInstance(loadedTheme);
-		vi.spyOn(console, "log").mockImplementation(() => { });
+		vi.spyOn(console, "log").mockImplementation(() => {});
 		const dir = await makeTempDir();
 		const targetPath = path.join(dir, "omp");
 		await Bun.write(targetPath, "old binary");

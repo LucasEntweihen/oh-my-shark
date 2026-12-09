@@ -66,7 +66,9 @@ export function formatVibeStatus(cwd: string): string {
 	lines.push("");
 	lines.push("📏 Quality Gate: Limite Estrito de 350 Linhas de Código:");
 	lines.push(`  Arquivos escaneados: ${fileSizes.totalFilesScanned}`);
-	lines.push(`  Status: ${fileSizes.pass ? "✅ 100% CONFORME" : `⚠️ ${fileSizes.violatingFiles.length} arquivos violando limite`}`);
+	lines.push(
+		`  Status: ${fileSizes.pass ? "✅ 100% CONFORME" : `⚠️ ${fileSizes.violatingFiles.length} arquivos violando limite`}`,
+	);
 
 	if (fileSizes.violatingFiles.length > 0) {
 		lines.push("  Maiores arquivos acima de 350 linhas:");
@@ -204,7 +206,7 @@ export function handleVibeCommandText(cwd: string, args: string): string {
 					"Para planejar ondas paralelas seguras, forneça tarefas com 'Files:' e 'Depends-on:'.",
 					"",
 					"Exemplo:",
-					"/wave [{\"id\":\"T1\",\"title\":\"Auth\",\"files\":[\"src/auth.ts\"],\"dependsOn\":[]},{\"id\":\"T2\",\"title\":\"User\",\"files\":[\"src/user.ts\"],\"dependsOn\":[]}]",
+					'/wave [{"id":"T1","title":"Auth","files":["src/auth.ts"],"dependsOn":[]},{"id":"T2","title":"User","files":["src/user.ts"],"dependsOn":[]}]',
 					"",
 					"Regras do Toolkit:",
 					"1. Arquivos estritamente disjuntos em cada onda.",
@@ -275,8 +277,16 @@ export const VIBE_SLASH_COMMAND: SlashCommandSpec = {
 	allowArgs: true,
 	subcommands: [
 		{ name: "status", description: "Show manifest compliance, 350-line gate status, and toolkit health" },
-		{ name: "scaffold", description: "Scaffold missing canonical files (PRODUCT.md, AGENTS.md, docs/*)", usage: "[--overwrite]" },
-		{ name: "wave", description: "Validate or plan tasks into safe parallel execution waves", usage: "<tasks-json-or-text>" },
+		{
+			name: "scaffold",
+			description: "Scaffold missing canonical files (PRODUCT.md, AGENTS.md, docs/*)",
+			usage: "[--overwrite]",
+		},
+		{
+			name: "wave",
+			description: "Validate or plan tasks into safe parallel execution waves",
+			usage: "<tasks-json-or-text>",
+		},
 		{ name: "check-350", description: "Scan files exceeding the strict 350-line quality gate" },
 		{ name: "prompt", description: "Display or query one of the 14 toolkit prompts", usage: "<01..14|name>" },
 		{ name: "tool", description: "Display documentation for one of the 22 tools", usage: "<01..22|name>" },

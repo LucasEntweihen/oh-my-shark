@@ -108,7 +108,9 @@ export class TaskPlanEngine {
 	}
 
 	/** Adiciona ou atualiza uma tarefa no motor */
-	addTask(task: Omit<ManagedTask, "createdAt" | "updatedAt"> & { createdAt?: number; updatedAt?: number }): ManagedTask {
+	addTask(
+		task: Omit<ManagedTask, "createdAt" | "updatedAt"> & { createdAt?: number; updatedAt?: number },
+	): ManagedTask {
 		const now = Date.now();
 		const normalizedId = task.id.trim();
 		if (!normalizedId) {
@@ -521,7 +523,12 @@ export class TaskPlanEngine {
 
 			this.#tasks.clear();
 			for (const item of parsed) {
-				if (typeof item === "object" && item !== null && typeof item.id === "string" && typeof item.title === "string") {
+				if (
+					typeof item === "object" &&
+					item !== null &&
+					typeof item.id === "string" &&
+					typeof item.title === "string"
+				) {
 					this.addTask(item as ManagedTask);
 				}
 			}

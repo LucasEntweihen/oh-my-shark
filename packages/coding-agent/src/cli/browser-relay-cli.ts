@@ -105,7 +105,9 @@ async function runInstall(args: BrowserRelayCommandArgs): Promise<void> {
 	}
 	if (loaded.length > 0) {
 		console.log("");
-		console.log("Optional: `omsk config set browser.relay true` makes the browser tool drive this Chrome by default.");
+		console.log(
+			"Optional: `omsk config set browser.relay true` makes the browser tool drive this Chrome by default.",
+		);
 		return;
 	}
 	const developerMode = profiles.some(profile => profile.developerMode);

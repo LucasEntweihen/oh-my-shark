@@ -56,14 +56,12 @@ async function mount(): Promise<void> {
 	ompWindow.omsk = {
 		ui: { respondExtensionUi },
 		rpc: {
-			commandForTab: vi.fn(
-				async (_tabId: string, command: RpcCommand): Promise<RpcResponse> => ({
-					type: "response",
-					command: command.type,
-					success: true,
-					data: {},
-				}),
-			),
+			commandForTab: vi.fn(async (_tabId: string, command: RpcCommand): Promise<RpcResponse> => ({
+				type: "response",
+				command: command.type,
+				success: true,
+				data: {},
+			})),
 		},
 	};
 	container = document.createElement("div") as unknown as TestElement;

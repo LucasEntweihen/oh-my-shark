@@ -169,10 +169,11 @@ export function CodeBlock({
 					{showCopy && <span className="ml-auto">{copyButton}</span>}
 				</div>
 			)}
-			{label === null && showCopy && (
-				// No header to sit in: the button floats over the code's corner on hover.
-				<span className="absolute end-2 top-2 z-10 rounded-md bg-[var(--omsk-code-bg)]">{copyButton}</span>
-			)}
+			{label === null &&
+				showCopy && (
+					// No header to sit in: the button floats over the code's corner on hover.
+					<span className="absolute end-2 top-2 z-10 rounded-md bg-[var(--omsk-code-bg)]">{copyButton}</span>
+				)}
 			<div className={cx("overflow-auto", maxHeightClass)}>
 				{showLineNumbers && lineCount > 0 ? (
 					<div className="flex">

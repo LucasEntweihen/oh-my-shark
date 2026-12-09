@@ -43,22 +43,18 @@ const emptyCatalog: ProvidersResult = {
 const upsertProvider = vi.fn(async (_input: CustomProviderInput) => {});
 const deleteProvider = vi.fn(async (_id: string) => {});
 const listProviders = vi.fn(async (): Promise<CustomProviderView[]> => []);
-const getProviders = vi.fn(
-	async (): Promise<RpcResponse> => ({
-		type: "response",
-		command: "get_providers",
-		success: true,
-		data: emptyCatalog,
-	}),
-);
-const discoverProviderModels = vi.fn(
-	async (_params: DiscoverProviderModelsParams): Promise<RpcResponse> => ({
-		type: "response",
-		command: "discover_provider_models",
-		success: true,
-		data: { models: [] },
-	}),
-);
+const getProviders = vi.fn(async (): Promise<RpcResponse> => ({
+	type: "response",
+	command: "get_providers",
+	success: true,
+	data: emptyCatalog,
+}));
+const discoverProviderModels = vi.fn(async (_params: DiscoverProviderModelsParams): Promise<RpcResponse> => ({
+	type: "response",
+	command: "discover_provider_models",
+	success: true,
+	data: { models: [] },
+}));
 function discovered(id: string, patch: Partial<DiscoveredModel> = {}): DiscoveredModel {
 	return { id, name: id, reasoning: false, input: ["text"], contextWindow: null, maxTokens: null, ...patch };
 }

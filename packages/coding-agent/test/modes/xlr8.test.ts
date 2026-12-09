@@ -1,10 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
-import {
-	containsXlr8,
-	highlightXlr8,
-	isXlr8BasicMode,
-	XLR8_NOTICE,
-} from "@oh-my-pi/pi-coding-agent/modes/xlr8";
+import { containsXlr8, highlightXlr8, isXlr8BasicMode, XLR8_NOTICE } from "@oh-my-pi/pi-coding-agent/modes/xlr8";
 import { initTheme } from "@oh-my-pi/pi-tui/theme";
 
 beforeAll(() => {
@@ -20,12 +15,7 @@ describe("xlr8 keyword detection", () => {
 	});
 
 	it("matches the lowercase trigger word beside punctuation and quotes", () => {
-		for (const text of [
-			"/xlr8.",
-			'say "/xlr8" now',
-			"accelerate with xlr8!",
-			"/xlr8: now",
-		]) {
+		for (const text of ["/xlr8.", 'say "/xlr8" now', "accelerate with xlr8!", "/xlr8: now"]) {
 			expect(containsXlr8(text)).toBe(true);
 		}
 	});

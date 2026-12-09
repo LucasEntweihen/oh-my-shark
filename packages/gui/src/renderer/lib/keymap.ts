@@ -306,26 +306,22 @@ export type ComposerShortcutId = "composer.history" | "composer.editor";
 export const SHORTCUT_ENTRIES: readonly ShortcutEntry[] = [
 	...COMPOSER_SHORTCUTS,
 	...(["generation", "view", "session"] as const).flatMap(group =>
-		KEYMAP_ACTIONS.filter(action => action.hotkeyGroup === group).map(
-			(action: KeymapAction): ShortcutEntry => ({
-				id: action.id,
-				labelKey: action.labelKey,
-				kind: "app",
-				group,
-				defaults: action.defaults,
-				offMacDefaults: action.offMacDefaults,
-			}),
-		),
+		KEYMAP_ACTIONS.filter(action => action.hotkeyGroup === group).map((action: KeymapAction): ShortcutEntry => ({
+			id: action.id,
+			labelKey: action.labelKey,
+			kind: "app",
+			group,
+			defaults: action.defaults,
+			offMacDefaults: action.offMacDefaults,
+		})),
 	),
-	...NATIVE_CHORDS.map(
-		(entry): ShortcutEntry => ({
-			id: entry.id,
-			labelKey: entry.labelKey,
-			kind: "native",
-			group: "native",
-			defaults: [entry.chord],
-		}),
-	),
+	...NATIVE_CHORDS.map((entry): ShortcutEntry => ({
+		id: entry.id,
+		labelKey: entry.labelKey,
+		kind: "native",
+		group: "native",
+		defaults: [entry.chord],
+	})),
 ];
 
 /** A built-in key the list shows for reference: typing keys, modifier clicks, and find steps. */

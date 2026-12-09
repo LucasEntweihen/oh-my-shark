@@ -259,7 +259,7 @@ export function isCyberPolicyError(cause: unknown): boolean {
 
 function withoutMachinery(raw: string): string {
 	let text = raw.split(STACK_FRAME)[0]?.trim() ?? "";
-	for (let previous = ""; previous !== text; ) {
+	for (let previous = ""; previous !== text;) {
 		previous = text;
 		text = text.replace(IPC_WRAPPER, "").replace(ERROR_CLASS_PREFIX, "").trim();
 	}

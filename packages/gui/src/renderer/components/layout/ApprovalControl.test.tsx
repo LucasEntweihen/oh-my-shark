@@ -28,16 +28,15 @@ Object.assign(globalThis as Record<string, unknown>, {
 // The portal menu is positioned off the viewport box, which linkedom leaves unset.
 (window as unknown as Record<string, unknown>).innerHeight = 900;
 
-const command = vi.fn(
-	async (req: RpcCommand): Promise<RpcResponse> =>
-		req.type === "set_setting"
-			? {
-					type: "response",
-					command: req.type,
-					success: true,
-					data: { value: req.value, provenance: { layers: [] } },
-				}
-			: { type: "response", command: req.type, success: true, data: { provenance: {} } },
+const command = vi.fn(async (req: RpcCommand): Promise<RpcResponse> =>
+	req.type === "set_setting"
+		? {
+				type: "response",
+				command: req.type,
+				success: true,
+				data: { value: req.value, provenance: { layers: [] } },
+			}
+		: { type: "response", command: req.type, success: true, data: { provenance: {} } },
 );
 
 Object.assign(window as unknown as Record<string, unknown>, { omsk: { rpc: { command } } });

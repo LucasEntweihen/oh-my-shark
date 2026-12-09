@@ -2,7 +2,7 @@
  * Deterministic Tool Router for Oh My Shark (OMSK).
  * Routes user or subagent investigation intents to the optimal, lowest-cost tool
  * without requiring intermediate LLM calls.
- * 
+ *
  * Strategy:
  * - Rollback / Checkpoint operations -> transactional_engine
  * - Test execution & test evidence -> test_runner
@@ -110,7 +110,8 @@ export class DeterministicToolRouter {
 			return {
 				primaryTool: "progressive_read",
 				confidence: 0.95,
-				rationale: "Target file exceeds 80 lines or requests structural outline; progressive reading minimizes context tokens.",
+				rationale:
+					"Target file exceeds 80 lines or requests structural outline; progressive reading minimizes context tokens.",
 				optimizedParams: { filePath: context.filePath, level: isOutlineQuery ? 1 : 2 },
 				secondaryFallback: "read",
 				tertiaryFallback: "grep",
@@ -127,7 +128,9 @@ export class DeterministicToolRouter {
 				confidence: 0.92,
 				rationale: "Identifier/symbol query with active file context routed to Language Server Protocol.",
 				optimizedParams: {
-					symbol: isSingleSymbol ? trimmed : trimmed.replace(/\b(definition|references|implements)\b/gi, "").trim(),
+					symbol: isSingleSymbol
+						? trimmed
+						: trimmed.replace(/\b(definition|references|implements)\b/gi, "").trim(),
 					file: context.filePath,
 				},
 				secondaryFallback: "grep",
@@ -151,7 +154,7 @@ export class DeterministicToolRouter {
 		// 8. Default High-Speed Text Search (ripgrep)
 		return {
 			primaryTool: "grep",
-			confidence: 0.90,
+			confidence: 0.9,
 			rationale: "Text pattern search routed directly to high-speed ripgrep text engine.",
 			optimizedParams: { pattern: trimmed, path: context.filePath ?? "." },
 			secondaryFallback: "read",

@@ -82,7 +82,9 @@ export function evaluateHarness(targetDir: string): HarnessReport {
 	checks.push({
 		name: "runtime-bun-native",
 		passed: bunAvailable,
-		details: bunAvailable ? `Bun runtime active: ${Bun.version} on ${os.platform()}` : "Node/fallback runtime detected.",
+		details: bunAvailable
+			? `Bun runtime active: ${Bun.version} on ${os.platform()}`
+			: "Node/fallback runtime detected.",
 		durationMs: Date.now() - c3Start,
 	});
 

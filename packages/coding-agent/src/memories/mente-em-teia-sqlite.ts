@@ -142,10 +142,12 @@ export class MenteEmTeiaStore {
 		if (this.hasFts) {
 			try {
 				this.db.prepare(`DELETE FROM teia_fts WHERE id = ?`).run(node.id);
-				this.db.prepare(`
+				this.db
+					.prepare(`
 					INSERT INTO teia_fts (id, name, content)
 					VALUES (?, ?, ?)
-				`).run(node.id, node.name, node.content ?? "");
+				`)
+					.run(node.id, node.name, node.content ?? "");
 			} catch {
 				// Non-fatal if FTS indexing errors
 			}
@@ -409,7 +411,7 @@ export class MenteEmTeiaStore {
 				`);
 				const rows = stmt.all(cleanQuery, limit) as Record<string, unknown>[];
 				if (rows.length > 0) {
-					return rows.map((r) => this.mapNodeRow(r));
+					return rows.map(r => this.mapNodeRow(r));
 				}
 			} catch {
 				// Fall through to LIKE search
@@ -426,9 +428,11 @@ export class MenteEmTeiaStore {
 			: `SELECT * FROM teia_nodes WHERE (name LIKE ? OR content LIKE ?) ORDER BY updated_at DESC LIMIT 25`;
 
 		const stmt = this.db.prepare(sql);
-		const rows = (kind ? stmt.all(kind, searchPattern, searchPattern) : stmt.all(searchPattern, searchPattern)) as Record<string, unknown>[];
+		const rows = (
+			kind ? stmt.all(kind, searchPattern, searchPattern) : stmt.all(searchPattern, searchPattern)
+		) as Record<string, unknown>[];
 
-		return rows.map((r) => this.mapNodeRow(r));
+		return rows.map(r => this.mapNodeRow(r));
 	}
 
 	public getConnectedGraph(nodeId: string): TeiaConnectedGraph | null {
@@ -453,12 +457,12 @@ export class MenteEmTeiaStore {
 
 		return {
 			node,
-			outgoing: outRows.map((r) => ({
+			outgoing: outRows.map(r => ({
 				relation: r.relation as TeiaRelation,
 				confidence: Number(r.confidence),
 				node: this.mapNodeRow(r),
 			})),
-			incoming: inRows.map((r) => ({
+			incoming: inRows.map(r => ({
 				relation: r.relation as TeiaRelation,
 				confidence: Number(r.confidence),
 				node: this.mapNodeRow(r),
@@ -589,7 +593,12 @@ export class MenteEmTeiaStore {
 			const rawKind = String(item.kind ?? item.type ?? "symbol").toLowerCase() as TeiaNodeKind;
 			const kind: TeiaNodeKind = validKinds.has(rawKind) ? rawKind : "symbol";
 			const name = String(item.label ?? item.name ?? id);
-			const content = typeof item.summary === "string" ? item.summary : typeof item.content === "string" ? item.content : undefined;
+			const content =
+				typeof item.summary === "string"
+					? item.summary
+					: typeof item.content === "string"
+						? item.content
+						: undefined;
 			this.upsertNode({
 				id,
 				kind,
@@ -597,7 +606,9 @@ export class MenteEmTeiaStore {
 				content,
 				metadata: {
 					source: "graphify",
-					...(typeof item.community === "number" || typeof item.community === "string" ? { community: item.community } : {}),
+					...(typeof item.community === "number" || typeof item.community === "string"
+						? { community: item.community }
+						: {}),
 					...(typeof item.file === "string" ? { file: item.file } : {}),
 				},
 				createdAt: now,
@@ -699,13 +710,20 @@ export class MenteEmTeiaStore {
 		return { communities, degrees, centrality, communityCount: remap.size };
 	}
 
-	public exportGraphSnapshot(nodeLimit: number = 400, edgeLimit: number = 800): { nodes: TeiaNode[]; edges: TeiaEdge[] } {
-		const nodeRows = this.db.prepare(`SELECT * FROM teia_nodes ORDER BY updated_at DESC LIMIT ?`).all(nodeLimit) as Record<string, unknown>[];
-		const edgeRows = this.db.prepare(`SELECT * FROM teia_edges ORDER BY created_at DESC LIMIT ?`).all(edgeLimit) as Record<string, unknown>[];
+	public exportGraphSnapshot(
+		nodeLimit: number = 400,
+		edgeLimit: number = 800,
+	): { nodes: TeiaNode[]; edges: TeiaEdge[] } {
+		const nodeRows = this.db
+			.prepare(`SELECT * FROM teia_nodes ORDER BY updated_at DESC LIMIT ?`)
+			.all(nodeLimit) as Record<string, unknown>[];
+		const edgeRows = this.db
+			.prepare(`SELECT * FROM teia_edges ORDER BY created_at DESC LIMIT ?`)
+			.all(edgeLimit) as Record<string, unknown>[];
 
 		return {
-			nodes: nodeRows.map((r) => this.mapNodeRow(r)),
-			edges: edgeRows.map((e) => ({
+			nodes: nodeRows.map(r => this.mapNodeRow(r)),
+			edges: edgeRows.map(e => ({
 				id: String(e.id),
 				sourceId: String(e.source_id),
 				targetId: String(e.target_id),

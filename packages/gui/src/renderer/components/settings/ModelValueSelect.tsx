@@ -260,92 +260,93 @@ export function ModelValueSelect({
 				</span>
 				<ChevronDown className="shrink-0 text-(--omsk-dim)" size={12} />
 			</button>
-			{open && placement !== null && (
-				// Escape closes this panel, not a dialog it sits in.
-				<div
-					className="fixed z-50 flex flex-col overflow-hidden rounded-md border border-(--omsk-border-muted) bg-(--omsk-bg-elevated) shadow-xl shadow-black/40"
-					data-owns-escape
-					style={{ top: placement.top, left: placement.left, width: PANEL_WIDTH, maxHeight: PANEL_MAX_HEIGHT }}
-				>
-					<div className="flex items-center gap-2 border-b border-(--omsk-border-muted) px-2.5 py-2">
-						<Search className="shrink-0 text-(--omsk-dim)" size={12} />
-						<input
-							aria-label={t("modelValue.searchAria", { noun })}
-							className="min-w-0 flex-1 bg-transparent text-omsk-xs text-(--omsk-text) placeholder:text-(--omsk-dim) focus:outline-none"
-							onChange={event => setQuery(event.target.value)}
-							onKeyDown={event => {
-								if (isImeKeyEvent(event)) return;
-								if (event.key === "Escape") {
-									event.stopPropagation();
-									setOpen(false);
-									triggerRef.current?.focus();
-								}
-							}}
-							placeholder={t("modelValue.searchPlaceholder", { noun })}
-							ref={searchRef}
-							value={query}
-						/>
-					</div>
-					<div className="min-h-0 flex-1 overflow-y-auto p-1" role="listbox">
-						{fetchState === "error" ? (
-							<div className="flex flex-col items-center gap-2 py-6">
-								<span className="px-3 text-center text-omsk-xs text-(--omsk-error)">
-									{fetchError ?? t("modelValue.loadFailed", { noun })}
-								</span>
-								<button
-									className="rounded-md border border-(--omsk-border-muted) px-2.5 py-1 text-omsk-sm font-medium text-(--omsk-text) hover:bg-(--omsk-bg-tertiary)"
-									onClick={() => void fetchOptions()}
-									type="button"
-								>
-									{t("modelValue.retry")}
-								</button>
-							</div>
-						) : fetchState !== "ready" ? (
-							<div className="flex items-center justify-center gap-2 py-6">
-								<Spinner size="sm" />
-								<span className="text-omsk-xs text-(--omsk-dim)">{t("modelValue.loading", { noun })}</span>
-							</div>
-						) : (
-							<>
-								{currentIsCustom && (
-									<>
-										<div className="px-2 pt-1 pb-0.5 text-omsk-xxs font-semibold text-(--omsk-dim)">
-											{t("modelValue.currentCustom")}
-										</div>
-										{renderOption({ value })}
-									</>
-								)}
-								{filtered.map(renderOption)}
-								{filtered.length === 0 && !queryIsCustom && (
-									<div className="px-2 py-6 text-center text-omsk-xs text-(--omsk-dim)">
-										{options.length === 0
-											? t("modelValue.noneAvailable", { noun })
-											: t("modelValue.noMatch", { noun, query: trimmedQuery })}
-									</div>
-								)}
-								{queryIsCustom && (
-									<button className={ROW_CLASS} onClick={() => choose(trimmedQuery)} type="button">
-										<span className="min-w-0 flex-1 truncate text-omsk-xs text-(--omsk-text)">
-											{t("modelValue.useCustom", { query: trimmedQuery })}
-										</span>
-									</button>
-								)}
-								{value !== "" && (
+			{open &&
+				placement !== null && (
+					// Escape closes this panel, not a dialog it sits in.
+					<div
+						className="fixed z-50 flex flex-col overflow-hidden rounded-md border border-(--omsk-border-muted) bg-(--omsk-bg-elevated) shadow-xl shadow-black/40"
+						data-owns-escape
+						style={{ top: placement.top, left: placement.left, width: PANEL_WIDTH, maxHeight: PANEL_MAX_HEIGHT }}
+					>
+						<div className="flex items-center gap-2 border-b border-(--omsk-border-muted) px-2.5 py-2">
+							<Search className="shrink-0 text-(--omsk-dim)" size={12} />
+							<input
+								aria-label={t("modelValue.searchAria", { noun })}
+								className="min-w-0 flex-1 bg-transparent text-omsk-xs text-(--omsk-text) placeholder:text-(--omsk-dim) focus:outline-none"
+								onChange={event => setQuery(event.target.value)}
+								onKeyDown={event => {
+									if (isImeKeyEvent(event)) return;
+									if (event.key === "Escape") {
+										event.stopPropagation();
+										setOpen(false);
+										triggerRef.current?.focus();
+									}
+								}}
+								placeholder={t("modelValue.searchPlaceholder", { noun })}
+								ref={searchRef}
+								value={query}
+							/>
+						</div>
+						<div className="min-h-0 flex-1 overflow-y-auto p-1" role="listbox">
+							{fetchState === "error" ? (
+								<div className="flex flex-col items-center gap-2 py-6">
+									<span className="px-3 text-center text-omsk-xs text-(--omsk-error)">
+										{fetchError ?? t("modelValue.loadFailed", { noun })}
+									</span>
 									<button
-										className={`${ROW_CLASS} mt-0.5 border-t border-(--omsk-border-muted) rounded-t-none`}
-										onClick={() => choose("")}
+										className="rounded-md border border-(--omsk-border-muted) px-2.5 py-1 text-omsk-sm font-medium text-(--omsk-text) hover:bg-(--omsk-bg-tertiary)"
+										onClick={() => void fetchOptions()}
 										type="button"
 									>
-										<span className="min-w-0 flex-1 text-omsk-xs text-(--omsk-dim)">
-											{t("modelValue.clear")}
-										</span>
+										{t("modelValue.retry")}
 									</button>
-								)}
-							</>
-						)}
+								</div>
+							) : fetchState !== "ready" ? (
+								<div className="flex items-center justify-center gap-2 py-6">
+									<Spinner size="sm" />
+									<span className="text-omsk-xs text-(--omsk-dim)">{t("modelValue.loading", { noun })}</span>
+								</div>
+							) : (
+								<>
+									{currentIsCustom && (
+										<>
+											<div className="px-2 pt-1 pb-0.5 text-omsk-xxs font-semibold text-(--omsk-dim)">
+												{t("modelValue.currentCustom")}
+											</div>
+											{renderOption({ value })}
+										</>
+									)}
+									{filtered.map(renderOption)}
+									{filtered.length === 0 && !queryIsCustom && (
+										<div className="px-2 py-6 text-center text-omsk-xs text-(--omsk-dim)">
+											{options.length === 0
+												? t("modelValue.noneAvailable", { noun })
+												: t("modelValue.noMatch", { noun, query: trimmedQuery })}
+										</div>
+									)}
+									{queryIsCustom && (
+										<button className={ROW_CLASS} onClick={() => choose(trimmedQuery)} type="button">
+											<span className="min-w-0 flex-1 truncate text-omsk-xs text-(--omsk-text)">
+												{t("modelValue.useCustom", { query: trimmedQuery })}
+											</span>
+										</button>
+									)}
+									{value !== "" && (
+										<button
+											className={`${ROW_CLASS} mt-0.5 border-t border-(--omsk-border-muted) rounded-t-none`}
+											onClick={() => choose("")}
+											type="button"
+										>
+											<span className="min-w-0 flex-1 text-omsk-xs text-(--omsk-dim)">
+												{t("modelValue.clear")}
+											</span>
+										</button>
+									)}
+								</>
+							)}
+						</div>
 					</div>
-				</div>
-			)}
+				)}
 		</div>
 	);
 }

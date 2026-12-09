@@ -785,7 +785,8 @@ export const CURATED_75_SKILLS: readonly CuratedSkillEntry[] = [
 		category: "backend-infra-security",
 		repository: "wshobson/agents",
 		subpath: "skills/postgresql-table-design",
-		description: "Postgres schema design: B-tree/GIN/GiST indexes, foreign keys, partition tables, EXPLAIN query tuning.",
+		description:
+			"Postgres schema design: B-tree/GIN/GiST indexes, foreign keys, partition tables, EXPLAIN query tuning.",
 		utility: "Projetar estruturas PostgreSQL.",
 		tags: ["postgresql", "database", "sql", "tuning"],
 		priority: "high",
@@ -850,7 +851,10 @@ export const CURATED_75_SKILLS: readonly CuratedSkillEntry[] = [
 /**
  * Searches the curated 75 skills catalog.
  */
-export function searchCuratedSkills(query: string, options: { category?: string; repository?: string } = {}): SkillSearchResult[] {
+export function searchCuratedSkills(
+	query: string,
+	options: { category?: string; repository?: string } = {},
+): SkillSearchResult[] {
 	const normalizedQuery = query.toLowerCase().trim();
 	const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
 
@@ -865,7 +869,8 @@ export function searchCuratedSkills(query: string, options: { category?: string;
 			return true;
 		}
 
-		const searchable = `${entry.id} ${entry.name} ${entry.description} ${entry.utility} ${entry.repository} ${entry.tags.join(" ")}`.toLowerCase();
+		const searchable =
+			`${entry.id} ${entry.name} ${entry.description} ${entry.utility} ${entry.repository} ${entry.tags.join(" ")}`.toLowerCase();
 		return tokens.every(token => searchable.includes(token));
 	}).map(entry => ({
 		id: entry.id,

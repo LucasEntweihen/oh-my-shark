@@ -34,15 +34,14 @@ export function HotkeysDialog({ open }: { open: boolean }) {
 		return SHORTCUT_SECTIONS.map(section => ({
 			section,
 			rows: shortcutSectionRows(section)
-				.map(
-					(row): ResolvedRow =>
-						row.kind === "entry"
-							? {
-									id: row.entry.id,
-									label: t(row.entry.labelKey),
-									keys: actionChords(row.entry, overrides).join(" / "),
-								}
-							: { id: row.row.labelKey, label: t(row.row.labelKey), keys: row.row.keys },
+				.map((row): ResolvedRow =>
+					row.kind === "entry"
+						? {
+								id: row.entry.id,
+								label: t(row.entry.labelKey),
+								keys: actionChords(row.entry, overrides).join(" / "),
+							}
+						: { id: row.row.labelKey, label: t(row.row.labelKey), keys: row.row.keys },
 				)
 				.filter(row => !q || row.label.toLowerCase().includes(q) || (row.keys || off).toLowerCase().includes(q)),
 		})).filter(group => group.rows.length > 0);

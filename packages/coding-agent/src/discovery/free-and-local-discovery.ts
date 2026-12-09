@@ -1,6 +1,6 @@
 /**
  * Free & Local Model Discovery Engine for Oh My Shark (OMSK).
- * 
+ *
  * Inviolable constraints:
  * 1. 100% Free for the user.
  * 2. Does NOT force or trigger automatic local model downloads.
@@ -61,7 +61,8 @@ export const FREE_CLOUD_PROVIDERS: FreeCloudProviderOption[] = [
 		id: "openrouter-free",
 		name: "OpenRouter (Free Models)",
 		description: "Acessa modelos de ponta gratuitos sem cobrança de tokens.",
-		freeTierNotes: "Permite usar modelos com sufixo :free (ex: deepseek/deepseek-r1:free, meta-llama/llama-3.3-70b-instruct:free).",
+		freeTierNotes:
+			"Permite usar modelos com sufixo :free (ex: deepseek/deepseek-r1:free, meta-llama/llama-3.3-70b-instruct:free).",
 		recommendedModels: [
 			"deepseek/deepseek-r1:free",
 			"meta-llama/llama-3.3-70b-instruct:free",
@@ -77,11 +78,7 @@ export const FREE_CLOUD_PROVIDERS: FreeCloudProviderOption[] = [
 		name: "Google AI Studio (Gemini Free Tier)",
 		description: "Tier gratuito do Google com alta cota de requisições por minuto e contexto massivo de 1M tokens.",
 		freeTierNotes: "Totalmente gratuito para uso individual e desenvolvimento.",
-		recommendedModels: [
-			"gemini-2.5-flash",
-			"gemini-2.0-flash",
-			"gemini-1.5-flash",
-		],
+		recommendedModels: ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"],
 		requiresKey: true,
 		keyHelpUrl: "https://aistudio.google.com/app/apikey",
 		contextWindowTokens: 1048576,
@@ -91,11 +88,7 @@ export const FREE_CLOUD_PROVIDERS: FreeCloudProviderOption[] = [
 		name: "Groq Cloud (Free Tier)",
 		description: "Velocidade extrema de inferência em chips LPU com cota gratuita para modelos abertos.",
 		freeTierNotes: "Nenhuma cobrança no tier gratuito para modelos abertos Llama e Gemma.",
-		recommendedModels: [
-			"llama-3.3-70b-versatile",
-			"llama-3.1-8b-instant",
-			"qwen-2.5-coder-32b",
-		],
+		recommendedModels: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "qwen-2.5-coder-32b"],
 		requiresKey: true,
 		keyHelpUrl: "https://console.groq.com/keys",
 		contextWindowTokens: 128000,
@@ -105,10 +98,7 @@ export const FREE_CLOUD_PROVIDERS: FreeCloudProviderOption[] = [
 		name: "Hugging Face Inference (Free Tier)",
 		description: "Milhares de modelos open source hospedados gratuitamente com endpoints serverless.",
 		freeTierNotes: "Tokens gratuitos da comunidade para inferência rápida.",
-		recommendedModels: [
-			"meta-llama/Llama-3.1-8B-Instruct",
-			"Qwen/Qwen2.5-Coder-32B-Instruct",
-		],
+		recommendedModels: ["meta-llama/Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-Coder-32B-Instruct"],
 		requiresKey: true,
 		keyHelpUrl: "https://huggingface.co/settings/tokens",
 		contextWindowTokens: 32768,
@@ -205,7 +195,7 @@ export class FreeAndLocalDiscovery {
 		];
 
 		// Parallel non-blocking probe
-		const probePromises = candidates.map(async (cand) => {
+		const probePromises = candidates.map(async cand => {
 			const start = Date.now();
 			try {
 				const controller = new AbortController();
@@ -218,7 +208,10 @@ export class FreeAndLocalDiscovery {
 				clearTimeout(timeoutId);
 
 				if (resp.ok) {
-					const data = await resp.json() as { models?: Array<{ name?: string; id?: string }>; data?: Array<{ id?: string }> };
+					const data = (await resp.json()) as {
+						models?: Array<{ name?: string; id?: string }>;
+						data?: Array<{ id?: string }>;
+					};
 					const models: string[] = [];
 
 					if (Array.isArray(data.models)) {

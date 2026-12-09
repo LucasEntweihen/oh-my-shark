@@ -182,7 +182,14 @@ function ActionButton(props: {
 				tone={props.tone}
 			/>
 		) : (
-			<row key={props.act} role="omsk.btn" align="center" gap="xs" actions={{ click: props.act }} title={props.label}>
+			<row
+				key={props.act}
+				role="omsk.btn"
+				align="center"
+				gap="xs"
+				actions={{ click: props.act }}
+				title={props.label}
+			>
 				<text spans={[props.tone ? { s: props.tone, t: props.label } : { t: props.label }]} />
 				{() =>
 					props.native() ? (

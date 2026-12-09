@@ -193,30 +193,29 @@ function ok(command: string, data?: unknown): RpcResponse {
 	return { type: "response", command, success: true, data };
 }
 
-const command = vi.fn(
-	async (req: RpcCommand): Promise<RpcResponse> =>
-		ok(
-			req.type,
-			req.type === "get_providers"
-				? {
-						providers: [
-							providerInfo("serving"),
-							providerInfo("noauth", { authenticated: false }),
-							providerInfo("off", { disabled: true }),
-						],
-						// "unlisted" is deliberately absent from the provider rows above.
-						models: [
-							{ provider: "serving", id: "serving-model" },
-							{ provider: "noauth", id: "noauth-model" },
-							{ provider: "off", id: "off-model" },
-							{ provider: "unlisted", id: "unlisted-model" },
-						],
-						discoveryStates: [],
-						refreshPending: false,
-						generation: 1,
-					}
-				: undefined,
-		),
+const command = vi.fn(async (req: RpcCommand): Promise<RpcResponse> =>
+	ok(
+		req.type,
+		req.type === "get_providers"
+			? {
+					providers: [
+						providerInfo("serving"),
+						providerInfo("noauth", { authenticated: false }),
+						providerInfo("off", { disabled: true }),
+					],
+					// "unlisted" is deliberately absent from the provider rows above.
+					models: [
+						{ provider: "serving", id: "serving-model" },
+						{ provider: "noauth", id: "noauth-model" },
+						{ provider: "off", id: "off-model" },
+						{ provider: "unlisted", id: "unlisted-model" },
+					],
+					discoveryStates: [],
+					refreshPending: false,
+					generation: 1,
+				}
+			: undefined,
+	),
 );
 
 const setModel = vi.fn(async (): Promise<RpcResponse> => ok("set_model"));
