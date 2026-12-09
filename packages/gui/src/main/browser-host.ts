@@ -3,7 +3,7 @@
  * that the tab's agent drives.
  *
  * Each tab owns its pages — WebContentsViews over the tab's window, all in one
- * persistent `persist:omp-browser` session so sign-ins survive restarts and
+ * persistent `persist:omsk-browser` session so sign-ins survive restarts and
  * never mix with the app's own session. The page the panel shows sits over the
  * panel's viewport; every other page waits off-screen, where it draws nothing.
  * Pages sleep like a browser's background tabs: off-screen, or in a minimized
@@ -67,7 +67,7 @@ import { editableContextMenuTemplate } from "./editable-context-menu";
 import { getMainLanguage, mainT } from "./i18n";
 import type { SidecarManager } from "./sidecar";
 
-const PARTITION = "persist:omp-browser";
+const PARTITION = "persist:omsk-browser";
 /** Size of hidden pages until the panel has been shown once, and the least a page the agent works in gets. */
 const DESKTOP_PAGE_SIZE = { width: 1280, height: 800 } as const;
 const OFFSCREEN_GAP = 64;
