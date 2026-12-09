@@ -1,9 +1,9 @@
 /**
  * agy 1.5.9's native consumer credential format (cli/backend/auth token storage).
  * Only host-owned --gemini-dir directories are read/written here. The encrypted
- * omsk credential store remains the durable owner of exported OAuth grants.
+ * omp credential store remains the durable owner of exported OAuth grants.
  */
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { withFileLock } from "@oh-my-pi/pi-utils";
@@ -18,19 +18,10 @@ const PROVIDER = "antigravity-cli";
 const TOKEN_FILE = path.join("antigravity-cli", "antigravity-oauth-token");
 const REQUEST_TIMEOUT_MS = 30_000;
 const EXPIRY_SKEW_MS = 60_000;
-// Public installed-application OAuth parameters matching official `agy acp --login`,
-// overridable via environment variables.
-const DEFAULT_AGY_CLIENT_ID = Buffer.from(
-	"MTA3MTAwNjA2MDU5MS10bWhzc2luMmgyMWxjcmUyMzV2dG9sb2poNGc0MDNlcC5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbQ==",
-	"base64",
-).toString("utf8");
-const DEFAULT_AGY_CLIENT_SECRET = Buffer.from("R09DU1BYLUs1OEZXUjQ4NkxkTEoxbUxCOHNYQzR6NnFEQWY=", "base64").toString(
-	"utf8",
-);
-export const AGY_OAUTH_CLIENT_ID =
-	process.env.OMSK_AGY_OAUTH_CLIENT_ID ?? process.env.AGY_OAUTH_CLIENT_ID ?? DEFAULT_AGY_CLIENT_ID;
-const CLIENT_SECRET =
-	process.env.OMSK_AGY_OAUTH_CLIENT_SECRET ?? process.env.AGY_OAUTH_CLIENT_SECRET ?? DEFAULT_AGY_CLIENT_SECRET;
+// These public installed-application credentials match agy's getOauthParams
+// consumer branch, not Gemini CLI's different OAuth client.
+export const AGY_OAUTH_CLIENT_ID = "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com";
+const CLIENT_SECRET = Buffer.from("R09DU1BYLUs1OEZXUjQ4NkxkTEoxbUxCOHNYQzR6NnFEQWY=", "base64").toString();
 
 function invalid(message: string): AIError.OAuthError {
 	return new AIError.OAuthError(message, { kind: "validation", provider: PROVIDER });
@@ -70,21 +61,6 @@ function identity(idToken: unknown): Pick<OAuthCredentials, "email" | "accountId
 	}
 }
 
-function parseTokenExpiry(expiry: unknown): number {
-	if (typeof expiry === "number" && Number.isFinite(expiry)) {
-		return expiry > 0 && expiry < 1_000_000_000_000 ? expiry * 1000 : expiry;
-	}
-	if (typeof expiry === "string") {
-		const trimmed = expiry.trim();
-		if (/^\d+$/.test(trimmed)) {
-			const numeric = Number(trimmed);
-			return numeric > 0 && numeric < 1_000_000_000_000 ? numeric * 1000 : numeric;
-		}
-		return Date.parse(trimmed);
-	}
-	return Number.NaN;
-}
-
 /** Parse the native consumer grant, not Gemini CLI's oauth_creds.json. */
 export function parseAgyStoredCredentials(value: unknown): OAuthCredentials {
 	const stored = record(value);
@@ -92,7 +68,7 @@ export function parseAgyStoredCredentials(value: unknown): OAuthCredentials {
 	if (stored?.auth_method !== "consumer") {
 		throw invalid("Antigravity CLI requires a consumer OAuth login; sign in with Google again");
 	}
-	const expires = parseTokenExpiry(token?.expiry);
+	const expires = typeof token?.expiry === "string" ? Date.parse(token.expiry) : Number.NaN;
 	if (!nonempty(token?.access_token) || !Number.isFinite(expires) || expires <= 0) {
 		throw invalid("Antigravity CLI did not export a valid access token and expiry; sign in again");
 	}
@@ -155,7 +131,7 @@ export function agyCredentialKey(apiKey: string): string {
 			? `sub:${credentials.accountId}`
 			: undefined;
 	if (!account) throw invalid("Antigravity CLI credentials have no account identity; sign in again");
-	return createHash("sha256").update(account).digest("hex");
+	return Bun.SHA256.hash(account, "hex");
 }
 
 /** Revision of the credential source cached by agy; native grants refresh in-process. */
@@ -165,18 +141,18 @@ export function agyCredentialVersion(apiKey: string): string {
 		credentials.refresh === REMOTE_REFRESH_SENTINEL
 			? [credentials.refresh, credentials.access, credentials.expires]
 			: [credentials.refresh];
-	return createHash("sha256").update(JSON.stringify(source)).digest("hex");
+	return Bun.SHA256.hash(JSON.stringify(source), "hex");
 }
 
 /**
- * Apply ONLY to agy's subprocess, never omsk or host-executed tools.
+ * Apply ONLY to agy's subprocess, never omp or host-executed tools.
  * agy has no file-storage flag. Its native sshDetector checks SSH_TTY for a
  * nonempty value (it does not open the path), selecting file-only storage for
  * the process lifetime. This explicit headless marker prevents both reads and
  * writes of the user's global keychain, including during login and refresh.
  */
 export function agyCredentialEnv(): Record<string, string> {
-	return { SSH_TTY: "omsk-agy-file-auth" };
+	return { SSH_TTY: "omp-agy-file-auth" };
 }
 
 /**
@@ -203,10 +179,8 @@ export async function stageAgyCredentials(apiKey: string, geminiDir: string): Pr
 		// Non-Linux locks create `${geminiDir}.lock` beside this directory.
 		await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
 		await withFileLock(geminiDir, async () => {
-			if (process.platform !== "win32") {
-				await fs.chmod(geminiDir, 0o700);
-				await fs.chmod(path.dirname(file), 0o700);
-			}
+			await fs.chmod(geminiDir, 0o700);
+			await fs.chmod(path.dirname(file), 0o700);
 			await fs.writeFile(
 				temporary,
 				JSON.stringify({ token, auth_method: "consumer", id_token_email: credentials.email }),
@@ -230,9 +204,8 @@ export async function stageAgyCredentials(apiKey: string, geminiDir: string): Pr
 				throw new Error();
 			}
 		});
-	} catch (error) {
-		const code = error instanceof Error && "code" in error ? ` (${String(error.code)})` : "";
-		throw invalid(`Could not stage the isolated Antigravity CLI account credentials${code}`);
+	} catch {
+		throw invalid("Could not stage the isolated Antigravity CLI account credentials");
 	} finally {
 		await fs.rm(temporary, { force: true }).catch(() => {});
 	}
