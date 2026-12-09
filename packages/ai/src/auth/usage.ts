@@ -786,8 +786,8 @@ export class UsageService implements UsageApi {
 		// would defeat the point of routing through it. API-key credentials do
 		// not have a broker per-credential hook, so they use the normal cached
 		// provider fetch path.
-		if (credential.type === "oauth") {
-			const storeHook = this.#deps.store.getUsageReport?.bind(this.#deps.store);
+		// provider fetch path, as do providers the store keeps on this machine.
+		if (credential.type === "oauth" && !this.#deps.store.localUsageProviders?.().has(provider)) {
 			if (storeHook) {
 				const report = await storeHook(provider, credential, options?.signal);
 				if (report) {
@@ -895,7 +895,11 @@ export class UsageService implements UsageApi {
 					? fetched.filter(report => report.provider === options.provider)
 					: fetched;
 			if (reports) this.#deps.blocks.reconcileReports(reports);
-			const ownLocal = [...this.#runtimeUsageProviderOverrides.keys(), ...this.#configuredUsageProviders.keys()];
+			const ownLocal = [
+				...this.#runtimeUsageProviderOverrides.keys(),
+				...this.#configuredUsageProviders.keys(),
+				...(this.#deps.store.localUsageProviders?.() ?? []),
+			];
 			if (!reports || ownLocal.length === 0) return reports;
 
 			// The broker owns its reported providers; only extension and configured

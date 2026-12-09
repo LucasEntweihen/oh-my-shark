@@ -1,0 +1,8 @@
+// Google AI Ultra plan: Gemini on the user's own plan quota via a custom hook flow.
+auth "google-ai-ultra" {
+	name "Sign in with Google (AI Ultra)"
+	login "custom" hook="google-ai-ultra"
+	refresh hook="google-ai-ultra"
+	api-key-format "bearer"
+	paste-code #true
+}
