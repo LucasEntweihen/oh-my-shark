@@ -310,7 +310,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 			{/* Right: Node inspector */}
 			{selectedNode && showInspect && (
 				<div className="w-96 bg-[var(--omsk-bg-secondary)] border-l border-[var(--omsk-border)] p-4 overflow-y-auto">
-					<h3 className="text-omsk-sm font-semibold text-[var(--omsk-text)] mb-3">Node Details</div>
+					<h3 className="text-omsk-sm font-semibold text-[var(--omsk-text)] mb-3">Node Details</h3>
 					<div className="space-y-3">
 						<div className="flex items-start gap-3">
 							<div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: nodeColor(selectedNode), color: "white" }}>
