@@ -11,7 +11,7 @@ import { useMemo, useState } from "react";
 import type { RpcTeiaEdgeInfo, RpcTeiaNodeInfo, SharkTeiaNodeKind } from "../../../shared/rpc-types";
 import { cx } from "../../lib/format";
 import { toast } from "../../stores/toast";
-import { Badge, Button, Input, TextArea } from "../common";
+import { Badge, Button, Input } from "../common";
 import { computeCommunities, TEIA_KIND_COLORS, TeiaGraphCanvas } from "./TeiaGraphCanvas";
 import { MindWebGraph } from "../orchestrator/MindWebGraph";
 
@@ -91,7 +91,6 @@ export function SharkTeiaTab({ nodes, edges, loading, onSearch, onRecordDecision
 				<div className="flex flex-wrap items-center gap-2">
 					<div className="min-w-52 flex-1">
 						<Input
-							compact
 							value={query}
 							onChange={e => setQuery(e.target.value)}
 							onKeyDown={e => {
@@ -139,29 +138,27 @@ export function SharkTeiaTab({ nodes, edges, loading, onSearch, onRecordDecision
 					</Button>
 				</div>
 
-				<div className="flex flex-wrap items-center justify-between gap-2">
-					<div className="flex flex-wrap items-center gap-1.5">
-						{TEIA_KINDS.map(item => {
-							const active = kind === item;
-							const dot = item === "all" ? undefined : TEIA_KIND_COLORS[item];
-							return (
-								<button
-									key={item}
-									type="button"
-									onClick={() => setKind(item)}
-									className={cx(
-										"rounded-md px-2 py-1 font-medium capitalize transition-colors",
-										active
-											? "bg-[var(--omsk-accent)]/20 text-[var(--omsk-accent-bright)]"
-											: "text-[var(--omsk-muted)] hover:text-[var(--omsk-text)]",
-									)}
-								>
-									<span className={cx("inline-block w-1.5 h-1.5 rounded-full shrink-0", dot && `bg-[var(--omsk-kind-${item})]`)} />
-									{item}
-								</button>
-							);
-						})}
-					</div>
+				<div className="flex flex-wrap items-center gap-1.5">
+					{TEIA_KINDS.map(item => {
+						const active = kind === item;
+						const dot = item === "all" ? undefined : TEIA_KIND_COLORS[item];
+						return (
+							<button
+								key={item}
+								type="button"
+								onClick={() => setKind(item)}
+								className={cx(
+									"rounded-md px-2 py-1 font-medium capitalize transition-colors",
+									active
+										? "bg-[var(--omsk-accent)]/20 text-[var(--omsk-accent-bright)]"
+										: "text-[var(--omsk-muted)] hover:text-[var(--omsk-text)]",
+								)}
+							>
+								<span className={cx("inline-block w-1.5 h-1.5 rounded-full shrink-0", dot && `bg-[var(--omsk-kind-${item})]`)} />
+								{item}
+							</button>
+						);
+					})}
 				</div>
 			</div>
 
@@ -169,10 +166,8 @@ export function SharkTeiaTab({ nodes, edges, loading, onSearch, onRecordDecision
 			{viewMode === "mindweb" ? (
 				<MindWebGraph nodes={nodes} edges={edges} />
 			) : (
-				{/* Existing graph view */}
-				<div className="flex flex-1 min-h-0">
-					{/* Existing graph rendering */}
-					{/* ... */}
+				<div className="flex-1 min-h-0 flex items-center justify-center bg-[var(--omsk-bg-secondary)]/40 rounded-xl border border-[var(--omsk-border-muted)]">
+					<p className="text-[var(--omsk-text-muted)]">Select a view mode to render the graph.</p>
 				</div>
 			)}
 		</div>
