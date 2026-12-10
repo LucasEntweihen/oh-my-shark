@@ -39,7 +39,7 @@ const CLOSED_WORKSPACE_PAGES = {
 	generativeWorkspaceOpen: false,
 	workspaceDirsOpen: false,
 };
-export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks";
+export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks" | "generativeWorkspace";
 
 function workspacePagePatch(page: WorkspacePageId | null): Partial<UiStore> {
 	return {
@@ -52,7 +52,10 @@ function workspacePagePatch(page: WorkspacePageId | null): Partial<UiStore> {
 
 export function activeWorkspacePage(state: UiStore): WorkspacePageId | null {
 	const page = state.workspacePage;
-	return page && (page === "tasks" || state[page]) ? page : null;
+	if (!page) return null;
+	if (page === "tasks") return page;
+	const stateAsAny = state as Record<string, unknown>;
+	return stateAsAny[page] === true ? page : null;
 }
 
 /** Edit → Find, Find Next and Find Previous, as the window routes them. */
@@ -101,6 +104,8 @@ interface UiStore {
 	workspacePage: WorkspacePageId | null;
 	openTasksPage: () => void;
 	closeTasksPage: () => void;
+	openGenerativeWorkspace: () => void;
+	closeGenerativeWorkspace: () => void;
 	returnToConversation: () => void;
 	diffScope: DiffScope;
 	/** Application log viewer (moved out of the drawer: logs are diagnostics, not workspace). */
@@ -116,6 +121,7 @@ interface UiStore {
 	settingsOpen: boolean;
 	settingsTab: string;
 	usageOpen: boolean;
+	generativeWorkspaceOpen: boolean;
 	providersOpen: boolean;
 	modelRolesOpen: boolean;
 	statsDashboardOpen: boolean;
@@ -393,10 +399,8 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	closeTasksPage: () => {
 		if (get().workspacePage === "tasks") set({ workspacePage: null });
 	},
-	openGenerativeWorkspace: () => set(workspacePagePatch("generativeWorkspace")),
-	closeGenerativeWorkspace: () => {
-		if (get().workspacePage === "generativeWorkspace") set({ workspacePage: null });
-	},
+	openGenerativeWorkspace: () => set({ workspacePage: "generativeWorkspace", ...CLOSED_WORKSPACE_PAGES, generativeWorkspaceOpen: true }),
+	closeGenerativeWorkspace: () => set({ workspacePage: null, generativeWorkspaceOpen: false }),
 	returnToConversation: () => set(workspacePagePatch(null)),
 	diffScope: "repository",
 	logsOpen: false,
@@ -503,6 +507,7 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 		})),
 	closeSettings: () => set({ settingsOpen: false }),
 	usageOpen: false,
+	generativeWorkspaceOpen: false,
 	providersOpen: false,
 	openUsage: () => set(workspacePagePatch("usageOpen")),
 	closeUsage: () => set({ usageOpen: false }),

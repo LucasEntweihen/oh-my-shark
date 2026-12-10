@@ -100,6 +100,9 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 		setCells((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
 	}, []);
 
+	const iconColorClass = (isChat: boolean) =>
+		isChat ? "text-[var(--omsk-accent)] text-[var(--text-omsk-xs)]" : "text-[var(--omsk-success)] text-[var(--text-omsk-xs)]";
+
 	return (
 		<div className="omsk-bg-varied h-full w-full flex flex-col" style={{ minHeight: "100vh" }}>
 			{/* Header compacto com controles de workspace */}
@@ -137,7 +140,7 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 				<div className="absolute inset-0 z-50 bg-[color-mix(in_srgb,var(--omsk-bg-primary)_80%,black)] flex items-center justify-center p-4">
 					<div className="bg-[var(--omsk-bg-elevated)] border border-[var(--omsk-border)] rounded-lg p-4 w-full max-w-md shadow-2xl">
 						<h3 className="text-[var(--omsk-text)] text-[var(--text-omsk-md)] mb-3 font-semibold">
-							Configurar {cells.find(c => c.id === configCellId)?.name ?? "Célula"}
+							Configurar {cells.find((c) => c.id === configCellId)?.name ?? "Célula"}
 						</h3>
 						<div className="space-y-3">
 							<div>
@@ -146,9 +149,9 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 								</label>
 								<select
 									className="omsk-compact-input w-full"
-									value={cells.find(c => c.id === configCellId)?.type}
+									value={cells.find((c) => c.id === configCellId)?.type}
 									onChange={(e) => {
-										const cell = cells.find(c => c.id === configCellId);
+										const cell = cells.find((c) => c.id === configCellId);
 										if (cell) updateCellConfig(cell.id, { type: e.target.value as CellType });
 									}}
 								>
@@ -162,9 +165,9 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 								</label>
 								<input
 									className="omsk-compact-input w-full"
-									value={cells.find(c => c.id === configCellId)?.name}
+									value={cells.find((c) => c.id === configCellId)?.name}
 									onChange={(e) => {
-										const cell = cells.find(c => c.id === configCellId);
+										const cell = cells.find((c) => c.id === configCellId);
 										if (cell) updateCellConfig(cell.id, { name: e.target.value });
 									}}
 								/>
@@ -175,9 +178,9 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 								</label>
 								<select
 									className="omsk-compact-input w-full"
-									value={cells.find(c => c.id === configCellId)?.provider ?? ""}
+									value={cells.find((c) => c.id === configCellId)?.provider ?? ""}
 									onChange={(e) => {
-										const cell = cells.find(c => c.id === configCellId);
+										const cell = cells.find((c) => c.id === configCellId);
 										if (cell) updateCellConfig(cell.id, { provider: e.target.value || undefined });
 									}}
 								>
@@ -210,13 +213,10 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 				{cells.map((cell) => {
 					const isChat = cell.type === "chat";
 					return (
-						<div
-							key={cell.id}
-							className="omsk-workspace-cell"
-						>
+						<div key={cell.id} className="omsk-workspace-cell">
 							<div className="omsk-workspace-cell-header">
 								<div className="flex items-center gap-2">
-									<span className={isChat ? "text-[var(--omsk-accent)]" : "text-[var(--omsk-success)]"} className="text-[var(--text-omsk-xs)]">
+									<span className={iconColorClass(isChat)}>
 										{isChat ? "💬" : "🖥️"}
 									</span>
 									<span className="text-[var(--omsk-text)] text-[var(--text-omsk-xs)] font-medium truncate max-w-[120px]">
