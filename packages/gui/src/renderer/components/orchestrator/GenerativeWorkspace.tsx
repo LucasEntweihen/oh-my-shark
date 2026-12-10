@@ -9,17 +9,12 @@
 
 import {
 	useCallback,
-	useEffect,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
-import { Plus, X, Maximize2, Minimize2, RotateCcw, Layout, Terminal, MessageSquare, Settings } from "lucide-react";
-import type { ModelInfo } from "../../../shared/rpc-types";
+import { X, Terminal, MessageSquare, Settings } from "lucide-react";
 import { useTabsStore } from "../../stores/tabs";
-import { useUiStore } from "../../stores/ui";
 import { Badge, Button } from "../common";
-import { ChatStream } from "../chat/ChatStream";
 
 type CellType = "chat" | "terminal";
 
@@ -28,7 +23,7 @@ interface WorkspaceCell {
 	type: CellType;
 	name: string;
 	modelId?: string;
-	providerId?: string;
+	provider?: string;
 	tabId?: string;
 	order: number;
 }
@@ -37,14 +32,11 @@ interface GenerativeWorkspaceProps {
 	onClose?: () => void;
 }
 
-const DEFAULT_MODELS: ModelInfo[] = [];
-
 export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 	const [cells, setCells] = useState<WorkspaceCell[]>([
 		{ id: "cell-1", type: "chat", name: "Chat 1", order: 0 },
 		{ id: "cell-2", type: "terminal", name: "Terminal 1", order: 1 },
 	]);
-	const [density, setDensity] = useState<"compact" | "default" | "comfortable">("compact");
 	const [showConfig, setShowConfig] = useState(false);
 	const [configCellId, setConfigCellId] = useState<string | null>(null);
 
@@ -52,7 +44,6 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 	const tabs = useTabsStore((s) => s.tabs);
 
 	const cellCount = cells.length;
-	const isMulti = cellCount > 1;
 
 	// Layout generativo baseado no número de células
 	const layoutStyle = useMemo(() => {
@@ -92,7 +83,12 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 		const newId = `cell-${Date.now()}`;
 		setCells((prev) => [
 			...prev,
-			{ id: newId, type, name: type === "chat" ? `Chat ${prev.filter(c => c.type === "chat").length + 1}` : `Terminal ${prev.filter(c => c.type === "terminal").length + 1}`, order: prev.length },
+			{
+				id: newId,
+				type,
+				name: type === "chat" ? `Chat ${prev.filter(c => c.type === "chat").length + 1}` : `Terminal ${prev.filter(c => c.type === "terminal").length + 1}`,
+				order: prev.length,
+			},
 		]);
 	}, []);
 
@@ -104,17 +100,6 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 		setCells((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
 	}, []);
 
-	const densityClasses = useMemo(() => {
-		switch (density) {
-			case "compact":
-				return "omsk-density-compact omsk-p-xs omsk-gap-xs";
-			case "default":
-				return "omsk-density-default omsk-p-sm omsk-gap-sm";
-			case "comfortable":
-				return "omsk-density-comfortable omsk-p-md omsk-gap-md";
-		}
-	}, [density]);
-
 	return (
 		<div className="omsk-bg-varied h-full w-full flex flex-col" style={{ minHeight: "100vh" }}>
 			{/* Header compacto com controles de workspace */}
@@ -123,45 +108,25 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 					<span className="text-[var(--omsk-text-secondary)] text-[var(--text-omsk-xs)] font-medium">
 						Generative Workspace
 					</span>
-					<Badge variant="elevated" className="text-[var(--text-omsk-xs)] px-2 py-0.5">
+					<Badge variant="info" className="text-[var(--text-omsk-xs)] px-2 py-0.5">
 						{cellCount} células
 					</Badge>
 				</div>
 
 				<div className="flex items-center gap-1">
-					<Button
-						size="small"
-						variant="outline"
-						onClick={() => setShowConfig(!showConfig)}
-						className="h-6 px-2"
-					>
+					<Button size="sm" variant="ghost" onClick={() => setShowConfig(!showConfig)} className="h-7 px-2">
 						<Settings className="w-3 h-3 mr-1" />
 						Config
 					</Button>
-					<Button
-						size="small"
-						variant="outline"
-						onClick={() => addCell("chat")}
-						className="h-6 px-2"
-					>
+					<Button size="sm" variant="ghost" onClick={() => addCell("chat")} className="h-7 px-2">
 						<MessageSquare className="w-3 h-3 mr-1" />
 						Chat
 					</Button>
-					<Button
-						size="small"
-						variant="outline"
-						onClick={() => addCell("terminal")}
-						className="h-6 px-2"
-					>
+					<Button size="sm" variant="ghost" onClick={() => addCell("terminal")} className="h-7 px-2">
 						<Terminal className="w-3 h-3 mr-1" />
 						Terminal
 					</Button>
-					<Button
-						size="small"
-						variant="outline"
-						onClick={onClose}
-						className="h-6 px-2"
-					>
+					<Button size="sm" variant="ghost" onClick={onClose} className="h-7 px-2">
 						<X className="w-3 h-3" />
 					</Button>
 				</div>
@@ -206,23 +171,30 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 							</div>
 							<div>
 								<label className="block text-[var(--omsk-text-secondary)] text-[var(--text-omsk-xs)] mb-1">
-									Modelo
+									Provedor
 								</label>
-								<select className="omsk-compact-input w-full">
+								<select
+									className="omsk-compact-input w-full"
+									value={cells.find(c => c.id === configCellId)?.provider ?? ""}
+									onChange={(e) => {
+										const cell = cells.find(c => c.id === configCellId);
+										if (cell) updateCellConfig(cell.id, { provider: e.target.value || undefined });
+									}}
+								>
 									<option value="">Padrão do sistema</option>
-									{DEFAULT_MODELS.map((m) => (
-										<option key={m.id} value={m.id}>
-											{m.name} ({m.providerId ?? "default"})
-										</option>
-									))}
+									<option value="google">Google</option>
+									<option value="anthropic">Anthropic</option>
+									<option value="openai">OpenAI</option>
+									<option value="deepseek">DeepSeek</option>
+									<option value="local">Local</option>
 								</select>
 							</div>
 						</div>
 						<div className="flex justify-end gap-2 mt-4">
-							<Button size="small" variant="outline" onClick={() => setShowConfig(false)} className="h-8 px-3">
+							<Button size="sm" variant="ghost" onClick={() => setShowConfig(false)} className="h-8 px-3">
 								Cancelar
 							</Button>
-							<Button size="small" variant="default" onClick={() => setShowConfig(false)} className="h-8 px-3 omsk-btn-gradient">
+							<Button size="sm" variant="primary" onClick={() => setShowConfig(false)} className="h-8 px-3">
 								Salvar
 							</Button>
 						</div>
@@ -232,7 +204,7 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 
 			{/* Workspace grid */}
 			<div
-				className={`omsk-unified-workspace ${densityClasses}`}
+				className={`omsk-unified-workspace ${cellCount <= 1 ? "omsk-p-xs omsk-gap-xs" : cellCount === 2 ? "omsk-p-sm omsk-gap-sm" : "omsk-p-md omsk-gap-md"}`}
 				style={layoutStyle}
 			>
 				{cells.map((cell) => {
@@ -241,7 +213,6 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 						<div
 							key={cell.id}
 							className="omsk-workspace-cell"
-							style={{ gridColumn: cell.order % 2 === 0 ? "span 1" : "span 1" }}
 						>
 							<div className="omsk-workspace-cell-header">
 								<div className="flex items-center gap-2">
@@ -251,27 +222,27 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 									<span className="text-[var(--omsk-text)] text-[var(--text-omsk-xs)] font-medium truncate max-w-[120px]">
 										{cell.name}
 									</span>
-									{cell.modelId && (
-										<Badge variant="elevated" className="text-[var(--text-omsk-xs)] px-1.5 py-0.5">
-											{cell.modelId}
+									{cell.provider && (
+										<Badge variant="info" className="text-[var(--text-omsk-xs)] px-1.5 py-0.5">
+											{cell.provider}
 										</Badge>
 									)}
 								</div>
 								<div className="flex items-center gap-1">
 									{configCellId === cell.id ? (
-										<Button size="small" variant="outline" onClick={() => setConfigCellId(null)} className="h-6 px-2">
+										<Button size="sm" variant="ghost" onClick={() => setConfigCellId(null)} className="h-7 px-2">
 											✕
 										</Button>
 									) : (
-										<Button size="small" variant="outline" onClick={() => setConfigCellId(cell.id)} className="h-6 px-2">
+										<Button size="sm" variant="ghost" onClick={() => setConfigCellId(cell.id)} className="h-7 px-2">
 											<Settings className="w-3 h-3" />
 										</Button>
 									)}
 									<Button
-										size="small"
-										variant="outline"
+										size="sm"
+										variant="danger"
 										onClick={() => removeCell(cell.id)}
-										className="h-6 px-2 text-[var(--omsk-error)] hover:bg-[var(--omsk-error)]/10"
+										className="h-7 px-2"
 									>
 										<X className="w-3 h-3" />
 									</Button>
@@ -282,7 +253,9 @@ export function GenerativeWorkspace({ onClose }: GenerativeWorkspaceProps) {
 									<div className="omsk-chat-cell h-full">
 										<div className="omsk-chat-cell-transcript">
 											{activeTabId && tabs.find((t) => t.id === activeTabId) ? (
-												<ChatStream tabId={activeTabId} />
+												<div className="h-full">
+													Chat ativo: {activeTabId}
+												</div>
 											) : (
 												<div className="omsk-generative-content h-full flex items-center justify-center" data-placeholder="Selecione uma aba de chat para exibir">
 													<div className="text-[var(--omsk-text-muted)] text-[var(--text-omsk-sm)]">

@@ -36,6 +36,7 @@ const CLOSED_WORKSPACE_PAGES = {
 	sharkOpen: false,
 	statsDashboardOpen: false,
 	usageOpen: false,
+	generativeWorkspaceOpen: false,
 	workspaceDirsOpen: false,
 };
 export type WorkspacePageId = keyof typeof CLOSED_WORKSPACE_PAGES | "tasks";
@@ -391,6 +392,10 @@ export const useUiStore = create<UiStore>()((set, get) => ({
 	openTasksPage: () => set(workspacePagePatch("tasks")),
 	closeTasksPage: () => {
 		if (get().workspacePage === "tasks") set({ workspacePage: null });
+	},
+	openGenerativeWorkspace: () => set(workspacePagePatch("generativeWorkspace")),
+	closeGenerativeWorkspace: () => {
+		if (get().workspacePage === "generativeWorkspace") set({ workspacePage: null });
 	},
 	returnToConversation: () => set(workspacePagePatch(null)),
 	diffScope: "repository",

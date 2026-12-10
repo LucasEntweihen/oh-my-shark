@@ -247,6 +247,9 @@ export function App() {
 	const providerConfigOpen = useUiStore(s => s.providerConfigOpen);
 	const providerConfigEdit = useUiStore(s => s.providerConfigEdit);
 	const closeProviderConfig = useUiStore(s => s.closeProviderConfig);
+	const generativeWorkspaceOpen = useUiStore(s => s.generativeWorkspaceOpen);
+	const openGenerativeWorkspace = useUiStore(s => s.openGenerativeWorkspace);
+	const closeGenerativeWorkspace = useUiStore(s => s.closeGenerativeWorkspace);
 	const activeTabId = useTabsStore(s => s.activeTabId);
 	const activeTabStatus = useTabsStore(s => s.tabs.find(tab => tab.id === s.activeTabId)?.status);
 	const themeSidecarReady = activeTabStatus === "ready" || activeTabStatus === "running";
