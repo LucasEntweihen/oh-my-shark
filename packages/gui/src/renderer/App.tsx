@@ -132,6 +132,9 @@ const PrCenterWindow = lazy(() =>
 );
 const PluginsWindow = lazy(() => import("./components/panels/PluginsWindow").then(m => ({ default: m.PluginsWindow })));
 const TasksWindow = lazy(() => import("./components/tasks/TasksWindow").then(m => ({ default: m.TasksWindow })));
+const HarnessTerminalStudio = lazy(() =>
+	import("./components/panels/HarnessTerminalPanel").then(m => ({ default: m.HarnessTerminalPanel })),
+);
 const TaskEditorDialog = lazy(() =>
 	import("./components/tasks/TaskEditorDialog").then(m => ({ default: m.TaskEditorDialog })),
 );
@@ -147,6 +150,9 @@ const ProvidersWindow = lazy(() =>
 );
 const OrchestratorStudio = lazy(() =>
 	import("./components/orchestrator/OrchestratorStudio").then(m => ({ default: m.OrchestratorStudio })),
+);
+const MultiChatStudio = lazy(() =>
+	import("./components/orchestrator/MultiChatSessionManager").then(m => ({ default: m.MultiChatSessionManager })),
 );
 const SharkCommandCenter = lazy(() =>
 	import("./components/shark/SharkCommandCenter").then(m => ({ default: m.SharkCommandCenter })),
