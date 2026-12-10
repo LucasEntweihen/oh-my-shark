@@ -1,0 +1,360 @@
+/* ============================================================================
+   OMSK Vibrant Generative UI — Cores bonitas, background variado, densidade
+   compacta e layout generativo para múltiplos chats e terminais na mesma tela.
+   ============================================================================ */
+
+/* --- Densidade compacta (menor padding, mais elementos na tela) --- */
+@layer base {
+	:root {
+		--omsk-density-compact: 0.5rem;
+		--omsk-density-default: 0.75rem;
+		--omsk-density-comfortable: 1rem;
+		--omsk-p-xs: 0.25rem;
+		--omsk-p-sm: 0.5rem;
+		--omsk-p-md: 0.75rem;
+		--omsk-p-lg: 1rem;
+		--omsk-gap-xs: 0.25rem;
+		--omsk-gap-sm: 0.5rem;
+		--omsk-gap-md: 0.75rem;
+		--omsk-gap-lg: 1rem;
+		--omsk-radius-compact: 0.25rem;
+		--omsk-radius-md: 0.5rem;
+		--omsk-radius-lg: 0.75rem;
+		--omsk-line-sm: 1.4;
+		--omsk-line-md: 1.55;
+	}
+}
+
+/* --- Paleta vibrante de cores bonitas --- */
+::root[data-theme-name="vibrantNeon"],
+.omsk-theme-vibrant-neon {
+	--omsk-bg-primary: #0a0a0f;
+	--omsk-bg-secondary: #12121c;
+	--omsk-bg-tertiary: #1a1a2a;
+	--omsk-bg-panel: #0f0f1a;
+	--omsk-bg-elevated: #161626;
+	--omsk-text: #f0f0ff;
+	--omsk-text-secondary: #b8b8d0;
+	--omsk-text-muted: #8888a0;
+	--omsk-border: #2a2a40;
+	--omsk-border-muted: #1e1e2e;
+	--omsk-border-strong: #3a3a50;
+	--omsk-accent: #00f0ff;
+	--omsk-accent-secondary: #ff006e;
+	--omsk-accent-tertiary: #7000ff;
+	--omsk-success: #00ff88;
+	--omsk-warning: #ffaa00;
+	--omsk-error: #ff3333;
+	--omsk-dim: #4a4a60;
+	--omsk-muted: #5a5a70;
+	--omsk-selection-bg: #00f0ff;
+	--omsk-selection-text: #000000;
+	--omsk-user-msg-bg: #1a1a2a;
+	--omsk-user-msg-border: #00f0ff;
+	--omsk-code-bg: #0d0d15;
+	--omsk-input-bg: #0f0f1a;
+	--omsk-scrollbar-thumb: #00f0ff;
+	--omsk-syntax-keyword: #ff006e;
+	--omsk-syntax-number: #7000ff;
+	--omsk-syntax-function: #00f0ff;
+}
+
+/* --- Background variado e animado --- */
+.omsk-bg-varied {
+	position: relative;
+	overflow: hidden;
+	background: radial-gradient(circle at 50% 50%, #1a1a2a 0%, #0a0a0f 100%);
+}
+
+.omsk-bg-varied::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 20% 30%, rgba(0, 240, 255, 0.15) 0%, transparent 40%),
+		radial-gradient(circle at 80% 70%, rgba(255, 0, 110, 0.1) 0%, transparent 40%),
+		radial-gradient(circle at 40% 80%, rgba(112, 0, 255, 0.08) 0%, transparent 40%);
+	animation: omsk-bg-shift 20s ease-in-out infinite alternate;
+	pointer-events: none;
+	z-index: 0;
+}
+
+@keyframes omsk-bg-shift {
+	0% {
+		transform: scale(1) translate(0, 0);
+		opacity: 0.6;
+	}
+	100% {
+		transform: scale(1.15) translate(20px, -30px);
+		opacity: 0.9;
+	}
+}
+
+.omsk-bg-varied::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-image:
+		linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+		linear-gradient(0deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+	background-size: 40px 40px;
+	pointer-events: none;
+	z-index: 1;
+	mix-blend-mode: overlay;
+}
+
+/* --- Componentes compactos --- */
+.omsk-compact-card {
+	padding: var(--omsk-p-sm);
+	margin: var(--omsk-gap-xs);
+	border: 1px solid var(--omsk-border);
+	border-radius: var(--omsk-radius-compact);
+	background: var(--omsk-bg-secondary);
+}
+
+.omsk-compact-input {
+	padding: var(--omsk-p-xs) var(--omsk-p-sm);
+	font-size: var(--text-omsk-sm);
+	border: 1px solid var(--omsk-border);
+	border-radius: var(--omsk-radius-compact);
+	background: var(--omsk-bg-panel);
+	color: var(--omsk-text);
+}
+
+.omsk-compact-input:focus {
+	border-color: var(--omsk-accent);
+	outline: none;
+	box-shadow: 0 0 0 1px var(--omsk-accent);
+}
+
+.omsk-compact-button {
+	padding: var(--omsk-p-xs) var(--omsk-p-sm);
+	font-size: var(--text-omsk-sm);
+	border: 1px solid var(--omsk-border);
+	border-radius: var(--omsk-radius-compact);
+	background: var(--omsk-bg-panel);
+	color: var(--omsk-text);
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.omsk-compact-button:hover {
+	border-color: var(--omsk-accent);
+	background: color-mix(in srgb, var(--omsk-accent) 15%, var(--omsk-bg-panel));
+}
+
+.omsk-compact-button:active {
+	transform: scale(0.97);
+}
+
+/* --- Workspace unificado com múltiplos chats e terminais --- */
+.omsk-unified-workspace {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-template-rows: 1fr auto;
+	gap: var(--omsk-gap-sm);
+	height: 100%;
+	background: var(--omsk-bg-primary);
+}
+
+.omsk-workspace-cell {
+	border: 1px solid var(--omsk-border);
+	border-radius: var(--omsk-radius-md);
+	background: var(--omsk-bg-panel);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	position: relative;
+}
+
+.omsk-workspace-cell-header {
+	padding: var(--omsk-p-xs) var(--omsk-p-sm);
+	border-bottom: 1px solid var(--omsk-border);
+	background: var(--omsk-bg-secondary);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: var(--text-omsk-xs);
+	color: var(--omsk-text-secondary);
+}
+
+.omsk-workspace-cell-body {
+	flex: 1;
+	overflow: auto;
+	padding: var(--omsk-p-sm);
+}
+
+/* --- Generative UI panel --- */
+.omsk-generative-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--omsk-gap-sm);
+	padding: var(--omsk-p-md);
+	background: var(--omsk-bg-panel);
+	border-radius: var(--omsk-radius-lg);
+	border: 1px solid var(--omsk-border);
+}
+
+.omsk-generative-content {
+	flex: 1;
+	min-height: 200px;
+	background: var(--omsk-bg-secondary);
+	border-radius: var(--omsk-radius-md);
+	border: 1px dashed var(--omsk-border-muted);
+	position: relative;
+}
+
+.omsk-generative-content::before {
+	content: attr(data-placeholder);
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	color: var(--omsk-text-muted);
+	font-size: var(--text-omsk-sm);
+	font-style: italic;
+	pointer-events: none;
+}
+
+/* --- Chat cell compacto --- */
+.omsk-chat-cell {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.omsk-chat-cell-transcript {
+	flex: 1;
+	overflow-y: auto;
+	padding: var(--omsk-p-sm);
+}
+
+.omsk-chat-cell-input {
+	padding: var(--omsk-p-xs);
+	border-top: 1px solid var(--omsk-border);
+	background: var(--omsk-bg-secondary);
+}
+
+/* --- Terminal cell compacto --- */
+.omsk-terminal-cell {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.omsk-terminal-cell-output {
+	flex: 1;
+	overflow-y: auto;
+	padding: var(--omsk-p-sm);
+	font-family: var(--font-mono);
+	font-size: var(--text-omsk-xs);
+	background: #05050a;
+	color: #00f0ff;
+	border-radius: var(--omsk-radius-compact);
+}
+
+/* --- Split pane divider --- */
+.omsk-split-divider {
+	width: 4px;
+	background: var(--omsk-border);
+	cursor: col-resize;
+	position: relative;
+	z-index: 10;
+}
+
+.omsk-split-divider:hover {
+	background: var(--omsk-accent);
+}
+
+/* --- Configuração de chat remodelada --- */
+.omsk-chat-config-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: var(--omsk-gap-sm);
+}
+
+.omsk-chat-config-item {
+	padding: var(--omsk-p-sm);
+	border: 1px solid var(--omsk-border);
+	border-radius: var(--omsk-radius-compact);
+	background: var(--omsk-bg-panel);
+}
+
+.omsk-chat-config-item.selected {
+	border-color: var(--omsk-accent);
+	background: color-mix(in srgb, var(--omsk-accent) 10%, var(--omsk-bg-panel));
+}
+
+/* --- Animações generativas --- */
+@keyframes omsk-glow-pulse {
+	0%, 100% {
+		box-shadow: 0 0 10px color-mix(in srgb, var(--omsk-accent) 40%, transparent);
+	}
+	50% {
+		box-shadow: 0 0 25px color-mix(in srgb, var(--omsk-accent) 80%, transparent);
+	}
+}
+
+.omsk-generative-glow {
+	animation: omsk-glow-pulse 3s ease-in-out infinite;
+}
+
+/* --- Badges coloridas --- */
+.omsk-badge-vibrant {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.15rem 0.5rem;
+	font-size: var(--text-omsk-xs);
+	font-weight: 500;
+	border-radius: 99px;
+	border: 1px solid currentColor;
+}
+
+.omsk-badge-critical { color: #ff006e; border-color: #ff006e; }
+.omsk-badge-high { color: #ffaa00; border-color: #ffaa00; }
+.omsk-badge-elevated { color: #00f0ff; border-color: #00f0ff; }
+.omsk-badge-standard { color: #b8b8d0; border-color: #b8b8d0; }
+
+/* --- Botões generativos com gradiente --- */
+.omsk-btn-gradient {
+	background: linear-gradient(135deg, var(--omsk-accent), var(--omsk-accent-tertiary));
+	color: #ffffff;
+	border: none;
+	border-radius: var(--omsk-radius-compact);
+	padding: var(--omsk-p-xs) var(--omsk-p-md);
+	font-weight: 500;
+	cursor: pointer;
+	transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.omsk-btn-gradient:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--omsk-accent) 40%, transparent);
+}
+
+.omsk-btn-gradient:active {
+	transform: scale(0.98);
+}
+
+/* --- Preferência de densidade --- */
+.omsk-density-selector {
+	display: flex;
+	gap: var(--omsk-gap-xs);
+	padding: var(--omsk-p-xs);
+	border: 1px solid var(--omsk-border);
+	border-radius: var(--omsk-radius-compact);
+	background: var(--omsk-bg-panel);
+}
+
+.omsk-density-option {
+	padding: var(--omsk-p-xs) var(--omsk-p-sm);
+	font-size: var(--text-omsk-xs);
+	cursor: pointer;
+	border-radius: var(--omsk-radius-compact);
+	transition: all 0.2s;
+}
+
+.omsk-density-option.active {
+	background: var(--omsk-accent);
+	color: #000000;
+}
