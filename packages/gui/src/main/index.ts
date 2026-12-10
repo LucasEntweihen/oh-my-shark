@@ -74,11 +74,10 @@ app.setName("OhMyShark");
  * build:omsk`). No system-installed sidecar is consulted and there is no
  * external fallback: when it is missing the GUI surfaces an error telling the
  * user to build it. The workspace source sidecar is available only as an
- * explicit dev override (`OMSK_SIDECAR=source` or `OMP_SIDECAR=source`), never
- * automatically.
+ * explicit dev override (`OMSK_SIDECAR=source`), never automatically.
  */
 function resolveBundledOmp(): string | null {
-	const override = process.env.OMSK_BUNDLED_BINARY || process.env.OMP_BUNDLED_OMP;
+	const override = process.env.OMSK_BUNDLED_BINARY;
 	if (override && existsSync(override)) return override;
 	if (process.resourcesPath) {
 		const packaged = resolveBundledOmpInDir(process.resourcesPath);
@@ -100,13 +99,13 @@ function resolveBundledOmp(): string | null {
 }
 
 /**
- * Dev-only explicit override (`OMSK_SIDECAR=source` or `OMP_SIDECAR=source`):
+ * Dev-only explicit override (`OMSK_SIDECAR=source`):
  * run the workspace coding-agent source CLI instead of the bundled binary.
  * Used to exercise in-repo changes without rebuilding the binary. Returns null otherwise.
  */
 function resolveSourceCli(): string | null {
-	if (process.env.OMSK_SIDECAR !== "source" && process.env.OMP_SIDECAR !== "source") return null;
-	const explicit = process.env.OMSK_SIDECAR_CLI || process.env.OMP_SIDECAR_CLI;
+	if (process.env.OMSK_SIDECAR !== "source") return null;
+	const explicit = process.env.OMSK_SIDECAR_CLI;
 	if (explicit && existsSync(explicit)) return explicit;
 	for (const start of [app.getAppPath(), process.cwd()]) {
 		let dir = start;

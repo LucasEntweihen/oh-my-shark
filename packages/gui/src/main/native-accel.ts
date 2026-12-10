@@ -1,6 +1,6 @@
 /**
  * Bridge between the OMSK Desktop GUI main process and Rust native accelerators
- * (`crates/omsk-gui-accel` & `@oh-my-pi/pi-natives`), with zero-allocation TypeScript fallbacks
+ * (`crates/omsk-gui-accel`), with zero-allocation TypeScript fallbacks
  * so the GUI runs smoothly on every machine.
  */
 
