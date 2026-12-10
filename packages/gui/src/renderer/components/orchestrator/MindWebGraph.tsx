@@ -6,7 +6,7 @@
  * graph of project decisions, symbols, files, tests, errors, and fixes.
  */
 
-import { Search, Maximize2, Minimize2, RotateCcw, ZoomIn, ZoomOut, Share2, Link, Layers, Palette, Info, Pause, Play } from "lucide-react";
+import { AlertCircle, ChevronDown, Maximize2, Minimize2, RotateCcw, ZoomIn, ZoomOut, Share2, Link, Layers, Palette, Info, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RpcTeiaEdgeInfo, RpcTeiaNodeInfo } from "../../../shared/rpc-types";
 import { computeCommunities, TEIA_KIND_COLORS } from "../shark/TeiaGraphCanvas";
@@ -110,6 +110,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 	simEdgesRef.current = edgesData;
 
 	function draw(ctx: CanvasRenderingContext2D, nodes: SimNode[], edges: SimEdge[], selectedId: string | null, colorMode: "kind" | "community") {
+		if (!ctx) return;
 		ctx.clearRect(0, 0, canvasRef.current!.width, canvasRef.current!.height);
 
 		// Draw edges
@@ -131,7 +132,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 			ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
 			ctx.fillStyle = colorMode === "community" ? COMMUNITY_PALETTE[n.community % COMMUNITY_PALETTE.length] : TEIA_KIND_COLORS[n.kind] ?? "#94A3B8";
 			ctx.fill();
-			ctx.strokeStyle = selectedNode?.id === n.id ? "var(--omsk-accent)" : "rgba(255,255,255,0.8)";
+			ctx.strokeStyle = selectedId === n.id ? "var(--omsk-accent)" : "rgba(255,255,255,0.8)";
 			ctx.lineWidth = 2;
 			ctx.stroke();
 		}
@@ -319,7 +320,7 @@ export function MindWebGraph({ nodes, edges }: { nodes: RpcTeiaNodeInfo[]; edges
 								<div className="font-semibold text-[var(--omsk-text)]">{selectedNode.name}</div>
 								<div className="text-[var(--omsk-text-muted)] text-[var(--omsk-xs)]">{selectedNode.id}</div>
 								<div className="mt-1 flex gap-1">
-									<Badge variant="muted" size="sm">{selectedNode.kind}</Badge>
+									<Badge variant="muted" size="xs">{selectedNode.kind}</Badge>
 								</div>
 							</div>
 						</div>
@@ -364,4 +365,8 @@ function nodeKindIcon(kind: string): string {
 		case "fix": return "🔧";
 		default: return "📎";
 	}
+}
+
+function nodeColor(node: { kind: string; community: number }): string {
+	return TEIA_KIND_COLORS[node.kind] ?? "#94A3B8";
 }
