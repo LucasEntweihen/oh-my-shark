@@ -12,17 +12,17 @@ type Method = "quick" | "verified";
 const COMMANDS: Record<OS, Record<Method, string[]>> = {
   win: {
     quick: [
-      "irm https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/install.ps1 | iex",
+      "irm https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.ps1 | iex",
     ],
     verified: [
-      "irm https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/install.ps1 -OutFile install.ps1",
+      "irm https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.ps1 -OutFile install.ps1",
       "powershell -ExecutionPolicy Bypass -File .\\install.ps1",
     ],
   },
   mac: {
-    quick: ["curl -fsSL https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/install.sh | sh"],
+    quick: ["curl -fsSL https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.sh | sh"],
     verified: [
-      "curl -fSLO https://github.com/LucasEntweihen/oh-my-shark/releases/latest/download/install.sh",
+      "curl -fSLO https://github.com/LucasEntweihen/oh-my-shark/releases/download/omsk-v0.6.0/install.sh",
       "sh install.sh",
     ],
   },
